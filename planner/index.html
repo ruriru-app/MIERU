@@ -134,10 +134,32 @@
   .previewHead .paperBtn{padding-inline:6px;white-space:nowrap}
 }
 
+.planTools{display:flex;align-items:center;gap:5px;min-width:0}
+.planTools label,.planTools .paperBtn{white-space:nowrap}
+.planTools label{font-size:.875rem;font-weight:600;margin-right:3px}
+.planTools select{width:clamp(110px,12vw,190px);min-height:34px;font-size:.9rem;padding-block:4px}
+.planTools .iconButton{color:var(--accent-ink)}
+.planHint{margin-top:12px}
+@media(max-width:950px){
+  .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding-block:7px}
+  .planTools{grid-column:1/-1;grid-row:2}
+  .planTools select{width:auto;max-width:240px;flex:1}
+  .bar .topActions{grid-column:2;grid-row:1}
+}
+@media(max-width:400px){
+  .planTools{gap:2px}
+  .planTools label,.planTools .paperBtn{font-size:.81rem}
+  .planTools .paperBtn{padding-inline:6px}
+}
+
 </style><style id="pageStyle"></style>
 </head>
 <body>
-<header class="top"><div class="bar"><h1 class="brand"><img class="brandLogo" src="MIERUplanner.svg" alt="MIERU planner" width="3270" height="590"></h1><div class="topActions"><span id="saved" class="saved"></span><button class="primary printTop" id="openPrint"><i data-icon="printer"></i>印刷する</button></div></div></header>
+<header class="top"><div class="bar"><h1 class="brand"><img class="brandLogo" src="MIERUplanner.svg" alt="MIERU planner" width="3270" height="590"></h1>
+<div class="planTools"><label for="planSelect">編集中の計画</label><select id="planSelect"></select>
+<button type="button" class="iconButton" id="renamePlan" aria-label="計画の名前を変更" title="計画の名前を変更"><i data-icon="edit"></i></button>
+<button type="button" class="paperBtn" id="addPlan"><i data-icon="plus"></i>計画を追加</button></div>
+<div class="topActions"><span id="saved" class="saved"></span><button class="primary printTop" id="openPrint"><i data-icon="printer"></i>印刷する</button></div></div></header>
 <main class="shell">
 <nav class="mobileTabs" aria-label="編集画面"><button id="viewPreview" aria-pressed="true"><i data-icon="book"></i>プレビュー</button><button id="viewSettings" aria-pressed="false"><i data-icon="sliders"></i>設定・TODO</button></nav>
 <div class="workspace">
@@ -221,6 +243,13 @@
 <label class="fieldLabel" for="plannerFont">プランナー全体の書体</label><select id="plannerFont"></select>
 <div class="plannerFontSample" aria-label="書体の見本"><strong id="sampleTitle"></strong><span>12月21日(月)　□ 音読</span></div>
 <div class="switchRow"><label for="timeBoxes">学習時間欄を印刷する</label><input type="checkbox" role="switch" id="timeBoxes"></div><p class="note">綴じ穴側の余白は左右のページで自動的に入れ替わります。</p><p class="error" id="paperError" role="alert"></p><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary" id="applyPaper">適用する</button></div></form></dialog>
+<dialog id="planDialog" aria-labelledby="planTitle"><form id="planForm">
+<div class="dialogTop"><h2 id="planTitle">計画を追加</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<label class="fieldLabel" for="planName">計画の名前</label><input type="text" id="planName" required maxlength="60" autocomplete="off" placeholder="例：長女の計画">
+<fieldset id="planSource"><legend>作り方</legend><div class="segments"><label><input type="radio" name="source" value="blank" checked><span>白紙から作る</span></label><label><input type="radio" name="source" value="copy"><span>今の計画を複製</span></label></div></fieldset>
+<p class="note planHint">計画ごとに、このブラウザーに自動保存します。</p><p class="error" id="planError" role="alert"></p>
+<div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary" id="savePlan">作成する</button></div>
+</form></dialog>
 <dialog id="printDialog" aria-labelledby="printTitle">
 <form id="printForm">
 <div class="dialogTop"><h2 id="printTitle">プランナーを印刷</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
@@ -748,12 +777,14 @@ const Planner = (() => {
   }
   document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
   const KEY='weeknote.planner.v1',defaultPaper={w:105,h:148,inner:14,outer:5,vertical:6};
+  const firstPlan='first',planPrefix=KEY+'.plan.',selectionKey=KEY+'.selected';
+  const planKey=id=>id===firstPlan?KEY:planPrefix+id;
   const maxHabits=4;
   for(const [key,font] of Object.entries(plannerFonts)){
     $('plannerFont').add(new Option(font.label,key));
   }
   const defaults=()=>({
-    date:serial(new Date()),printLayout:"single",cutLines:true,includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
+    date:serial(new Date()),printLayout:"single",printSide:"both",printMode:"range",cutLines:true,includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
     dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
     trackerColor:defaultTrackerColor,plannerFont:'sans',heading:defaultHeading,paper:{...defaultPaper},rules:[],todoPeriods:[],habitRows:[]
   });
@@ -772,12 +803,12 @@ const Planner = (() => {
     return rules.map(r=>({...r,days:[...r.days]}));
   }
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const state=defaults();
-  let storageOK=true,timer,editing=null,zoom='left';
-  try{
-    const data=JSON.parse(localStorage.getItem(KEY)||'null');
+  function readSettings(data){
+    const state=defaults();
     if(data){
       if(['duplex4','simplex4'].includes(data.printLayout))state.printLayout=data.printLayout;
+      if(['left','right'].includes(data.printSide))state.printSide=data.printSide;
+      if(data.printMode==='week')state.printMode='week';
       state.cutLines=data.cutLines!==false;
       state.includeCover=data.includeCover!==false;
       state.holidayColor=data.holidayColor!==false;
@@ -814,24 +845,131 @@ const Planner = (() => {
           .map(p=>({...p,rules:loadRules(p.rules)}));
       }
     }
+    if(!state.createFrom){
+      const days=daysOf(state.date,state.start);
+      state.createFrom=clampDate(serial(days[0]),'1900-01-01','2199-12-31');
+      state.createUntil=clampDate(serial(days[6]),'1900-01-01','2199-12-31');
+    }
+    state.date=clampDate(state.date,state.createFrom,state.createUntil);
+    return state;
+  }
+  // Keep the original storage key for the first plan, including pre-existing work.
+  const plans=new Map([[firstPlan,{}]]);
+  let activeId=firstPlan,state,baseState,baseRaw,unsaved=false;
+  let storageOK=true,timer,editing=null,zoom='left';
+  const planName=(id,record=plans.get(id))=>record?.planName || (id===firstPlan?'計画1':'無題の計画');
+  function readRecord(id){
+    const raw=localStorage.getItem(planKey(id));
+    return raw?JSON.parse(raw):null;
+  }
+  try{
+    plans.set(firstPlan,readRecord(firstPlan)||{});
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(planPrefix))continue;
+      const id=key.slice(planPrefix.length);
+      const record=readRecord(id);
+      if(record && typeof record.planName==='string')plans.set(id,record);
+    }
+    const last=localStorage.getItem(selectionKey);
+    if(plans.has(last))activeId=last;
   }catch{storageOK=false}
   function status(){
     $('saved').innerHTML=(storageOK?icon('check'):'')+(storageOK?'この端末に自動保存':'この画面でのみ保持');
   }
-  function persist(){
-    try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}
-    catch{storageOK=false;toast('この端末では保存できません。画面を閉じる前に印刷してください。')}
-    status();
+  function persist(name){
+    try{
+      const latest=readRecord(activeId);
+      if(latest && JSON.stringify(latest)!==baseRaw){
+        // Keep changes made in another tab to settings this tab has not edited.
+        const merged=readSettings(latest);
+        for(const key of Object.keys(state)){
+          if(JSON.stringify(state[key])!==JSON.stringify(baseState[key]))merged[key]=state[key];
+        }
+        state=readSettings(merged);
+        setRangeInputs();
+      }
+      const record={...state,planName:name??planName(activeId,latest||plans.get(activeId))};
+      const raw=JSON.stringify(record);
+      localStorage.setItem(planKey(activeId),raw);
+      plans.set(activeId,JSON.parse(raw));baseRaw=raw;baseState=structuredClone(state);
+      storageOK=true;unsaved=false;
+    }catch{
+      storageOK=false;unsaved=true;
+      toast('この計画を保存できませんでした。変更はこの画面に残っています。');
+    }
+    status();return storageOK;
   }
   function toast(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2800)}
   const week=()=>daysOf(state.date,state.start);
-  if(!state.createFrom){
-    const days=week();
-    state.createFrom=clampDate(serial(days[0]),'1900-01-01','2199-12-31');
-    state.createUntil=clampDate(serial(days[6]),'1900-01-01','2199-12-31');
+  function setRangeInputs(){
+    $('createFrom').value=state.createFrom;$('createUntil').value=state.createUntil;
+    $('creationError').textContent='';
   }
-  state.date=clampDate(state.date,state.createFrom,state.createUntil);
-  $('createFrom').value=state.createFrom;$('createUntil').value=state.createUntil;
+  function renderPlanList(){
+    const options=Array.from(plans,([id,record])=>new Option(planName(id,record),id));
+    $('planSelect').replaceChildren(...options);$('planSelect').value=activeId;
+  }
+  function openPlan(id){
+    let record=plans.get(id);
+    try{
+      record=readRecord(id)||record;
+      localStorage.setItem(selectionKey,id);storageOK=true;
+    }catch{storageOK=false}
+    plans.set(id,record);activeId=id;baseRaw=JSON.stringify(record);
+    state=readSettings(structuredClone(record));baseState=structuredClone(state);unsaved=false;
+    setRangeInputs();renderPlanList();
+    $('side').value=state.printSide;$('printForm').elements.printMode.value=state.printMode;
+    $('savedTodos').open=false;$('todoPeriods').open=false;
+    status();render();
+    const font=state.plannerFont;
+    if(plannerFonts[font].file){
+      loadFont(font).then(()=>{if(activeId===id && state.plannerFont===font)render()})
+        .catch(()=>{if(activeId===id && state.plannerFont===font)toast('書体を読み込めませんでした。通信を確認して再読み込みしてください。')});
+    }
+  }
+  function canLeavePlan(){
+    if(!applyCreationRange()){focusCreationRange();return false}
+    return !unsaved || persist();
+  }
+  $('planSelect').onchange=e=>{
+    const id=e.target.value;
+    if(canLeavePlan())openPlan(id);else e.target.value=activeId;
+  };
+  function editPlanName(adding){
+    if(adding && !canLeavePlan())return;
+    $('planTitle').textContent=adding?'計画を追加':'計画の名前を変更';
+    $('planName').value=adding?'':planName(activeId);
+    $('planSource').hidden=!adding;$('planForm').elements.source.value='blank';
+    $('savePlan').textContent=adding?'作成する':'保存する';
+    $('planError').textContent='';$('planDialog').showModal();$('planName').focus();
+  }
+  $('addPlan').onclick=()=>editPlanName(true);
+  $('renamePlan').onclick=()=>editPlanName(false);
+  $('planForm').onsubmit=e=>{
+    e.preventDefault();
+    const name=$('planName').value.trim(),adding=!$('planSource').hidden;
+    if(!name){$('planError').textContent='計画の名前を入力してください。';return}
+    if(Array.from(plans.keys()).some(id=>(adding || id!==activeId) && planName(id)===name)){
+      $('planError').textContent='同じ名前の計画があります。別の名前を入力してください。';return;
+    }
+    if(adding){
+      const id=newId(),settings=$('planForm').elements.source.value==='copy'?state:readSettings(null);
+      const record={...settings,planName:name};
+      try{localStorage.setItem(planKey(id),JSON.stringify(record))}
+      catch{$('planError').textContent='新しい計画を保存できませんでした。ブラウザーの保存領域を確認してください。';return}
+      plans.set(id,record);openPlan(id);
+    }else{
+      if(!persist(name)){$('planError').textContent='名前を保存できませんでした。';return}
+      renderPlanList();render();
+    }
+    $('planDialog').close();toast(adding?'「'+name+'」を作成しました':'計画の名前を変更しました');
+  };
+  window.addEventListener('storage',e=>{
+    const id=e.key===KEY?firstPlan:e.key?.startsWith(planPrefix)?e.key.slice(planPrefix.length):null;
+    if(!id || !e.newValue)return;
+    try{plans.set(id,JSON.parse(e.newValue));renderPlanList()}catch{/* Ignore incomplete records. */}
+  });
   function renderWeekNav(){
     const days=week(),first=days[0],last=days[6];
     const short=d=>(d.getMonth()+1)+'/'+d.getDate();
@@ -858,7 +996,7 @@ const Planner = (() => {
     $('creationError').textContent='';
     if(from!==state.createFrom || until!==state.createUntil){
       state.createFrom=from;state.createUntil=until;state.date=clampDate(state.date,from,until);
-      $('printForm').elements.printMode.value='range';
+      state.printMode='range';$('printForm').elements.printMode.value='range';
       update();
     }else renderWeekNav();
     return true;
@@ -1264,9 +1402,9 @@ const Planner = (() => {
   $('layoutPreview').onclick=()=>openPrintSample(false);
   $('printLayout').onchange=e=>{state.printLayout=e.target.value;persist();buildPrint();printDescription()};
   $('cutLines').onchange=e=>{state.cutLines=e.target.checked;persist();buildPrint();printDescription()};
-  $('side').onchange=printDescription;
+  $('side').onchange=()=>{state.printSide=$('side').value;persist();printDescription()};
   $('includeCover').onchange=e=>{state.includeCover=e.target.checked;persist();buildPrint();printDescription()};
-  $('printForm').querySelectorAll('[name=printMode]').forEach(el=>el.onchange=printDescription);
+  $('printForm').querySelectorAll('[name=printMode]').forEach(el=>el.onchange=()=>{state.printMode=el.value;persist();printDescription()});
   let pdfJob=null;
   function focusCreationRange(){
     if(matchMedia('(max-width:720px)').matches)selectView(true);
@@ -1278,6 +1416,7 @@ const Planner = (() => {
   $('openPrint').onclick=()=>{
     if(!applyCreationRange()){focusCreationRange();return}
     pdfJob=null;setPDFBusy(false);
+    $('printTitle').textContent='「'+planName(activeId)+'」を印刷';
     $('printForm').querySelectorAll('details').forEach(details=>details.open=false);
     printDescription();$('printDialog').showModal();
   };
@@ -1321,7 +1460,8 @@ const Planner = (() => {
       if(pdfJob!==job)return;
       const pdf=Planner.makePDF(images,w,h,(plan.layout==='duplex4' || (plan.layout==='single' && plan.cover)) && plan.sides.length===2),url=URL.createObjectURL(pdf),a=document.createElement('a');
       const span=plan.count>1?serial(plan.first)+'_'+serial(plan.last):(state.dates?serial(plan.first):'日付なし');
-      a.href=url;a.download='MIERU planner_'+span+'_'+(plan.sides.length===2?'見開き':plan.sides[0]==='left'?'左':'右')+(plan.cover?'_表紙付き':'')+(plan.layout==='single'?'':plan.layout==='duplex4'?'_A4両面4面':'_A4片面4面')+'.pdf';
+      const fileName=planName(activeId).replace(/[\\/:*?"<>|]/g,'_');
+      a.href=url;a.download='MIERU planner_'+fileName+'_'+span+'_'+(plan.sides.length===2?'見開き':plan.sides[0]==='left'?'左':'右')+(plan.cover?'_表紙付き':'')+(plan.layout==='single'?'':plan.layout==='duplex4'?'_A4両面4面':'_A4片面4面')+'.pdf';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
       $('printDialog').close();toast(plan.pages+'ページのPDFを作成しました');
     }catch{if(pdfJob===job)$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
@@ -1342,15 +1482,7 @@ const Planner = (() => {
     const el=$(side+'Sheet');el.onclick=()=>enlarge(side);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge(side)}};
   });
   $('zoomOther').onclick=()=>enlarge(zoom==='left'?'right':'left');
-  status();render();
-  const initialFont=state.plannerFont;
-  if(plannerFonts[initialFont].file){
-    loadFont(initialFont).then(()=>{
-      if(state.plannerFont!==initialFont)return;
-      render();
-      if($('printDialog').open)printDescription();
-    }).catch(()=>toast('書体を読み込めませんでした。通信を確認して再読み込みしてください。'));
-  }
+  openPlan(activeId);
 })();
 
 </script>
