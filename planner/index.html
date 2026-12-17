@@ -7,7 +7,7 @@
 @media(max-width:950px) and (min-width:721px){.bar,.shell{padding-inline:22px}.workspace{grid-template-columns:235px 1fr;gap:14px}.card{padding:16px}.desk{padding:18px 10px 12px}}
 @media(min-width:721px) and (max-width:840px){.tagline{display:none}}
 @media(max-width:720px){.bar{min-height:58px;gap:12px}.brandLogo{width:min(49vw,190px)}.tagline,.saved{display:none}.printTop{min-height:36px;padding:7px 13px;font-size:.88rem}.shell{padding-inline:14px}.heading{padding:22px 1px 15px}.heading h1{font-size:1.46rem}.heading p{font-size:.82rem}.weekNav button{min-width:31px}.weekNav button:nth-child(2){min-width:38px}.mobileTabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#e7ece3;border-radius:8px;margin:2px 0 12px}.mobileTabs button{min-height:36px;font-size:.87rem;font-weight:650;border-radius:5px}.mobileTabs button[aria-pressed=true]{background:#fffefa;box-shadow:var(--shadow)}.workspace{display:block}.settings{display:none}.shell.showSettings .settings{display:grid}.shell.showSettings .previewCard{display:none}.desk{padding:19px 8px 10px}.spread,.captions{gap:4px}.captions{font-size:.7rem}.previewHead{height:47px;padding-inline:12px}.previewHead h2{font-size:.94rem}.previewFoot{padding:8px 12px;font-size:.75rem}.card{padding:16px}.topActions{gap:0}.sheet{border-radius:4px}}
-@media print{@page{margin:0}html,body{padding:0!important;margin:0!important;background:white!important;min-width:0!important}body>*:not(#printArea),dialog,dialog::backdrop{display:none!important}#printArea{display:block!important}#printArea svg{display:block;overflow:hidden;break-inside:avoid;page-break-inside:avoid}#printArea svg+svg{break-before:page;page-break-before:always}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{margin:0}html,body{padding:0!important;margin:0!important;background:white!important;min-width:0!important}body>*:not(#printArea),dialog,dialog::backdrop{display:none!important}#printArea{display:block!important}#printArea>svg{display:block;overflow:hidden;break-inside:avoid;page-break-inside:avoid}#printArea>svg+svg{break-before:page;page-break-before:always}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .sheet{cursor:zoom-in}.sheet:focus-visible{outline:3px solid #548979;outline-offset:2px}#zoomDialog{width:min(590px,calc(100% - 16px));padding:16px}#zoomSheet{background:#fffefa;border:1px solid var(--line);border-radius:6px}#zoomSheet svg{display:block;width:100%;height:auto}#zoomDialog .dialogFoot{margin-top:10px}
 
 .dateOptions{border-top:1px solid #e6e9e0;margin-top:14px;padding-top:12px}
@@ -51,6 +51,11 @@
 .coverPreview{margin:12px 0}
 .coverPreview summary{font-size:.9rem;font-weight:600;color:var(--green);cursor:pointer}
 #coverSample svg{display:block;width:min(100%,180px);height:auto;margin:10px auto 0;background:white;border:1px solid var(--line)}
+
+#layoutSample{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+#layoutSample figure{flex:1;min-width:0;max-width:200px;margin:0}
+#layoutSample figcaption{margin-bottom:4px;font-size:.8rem;color:var(--muted)}
+#layoutSample figure>svg{display:block;width:100%;height:auto;background:white;border:1px solid var(--line)}
 
 </style><style id="pageStyle"></style>
 </head>
@@ -125,9 +130,12 @@
 <fieldset><legend>印刷期間</legend><div class="segments"><label><input type="radio" name="printMode" value="week" checked><span>表示中の週</span></label><label><input type="radio" name="printMode" value="range"><span>期間を指定</span></label></div></fieldset>
 <div id="printRange" hidden><div class="fieldGrid"><label for="printFrom">開始日<input type="date" id="printFrom" min="1900-01-01" max="2199-12-31"></label><label for="printUntil">終了日<input type="date" id="printUntil" min="1900-01-01" max="2199-12-31"></label></div>
 <p class="note calendarHint">開始日と終了日を含む週を、週の始まりから7日ずつ出力します。</p></div>
+<label class="fieldLabel" for="printLayout">印刷レイアウト</label><select id="printLayout"><option value="single">ルーズリーフに原寸1面</option><option value="duplex4">A4に原寸4面（両面用・長辺とじ）</option><option value="simplex4">A4に原寸4面（片面用・ページ順）</option></select>
+<p class="note" id="layoutHint" hidden>A4に原寸で4面収めるには、用紙設定の幅を105 mm以下、高さを148.5 mm以下にしてください。</p>
 <div class="switchRow"><label for="includeCover">最初の左ページの裏に表紙を付ける</label><input type="checkbox" id="includeCover" role="switch" checked></div>
 <p class="printSummary" id="printSummary" aria-live="polite"></p><label class="fieldLabel" for="side">印刷するページ</label><select id="side"><option value="both">見開き両方（各週2ページ）</option><option value="left">左ページのみ（穴は右）</option><option value="right">右ページのみ（穴は左）</option></select>
 <details class="coverPreview" id="coverPreview"><summary>表紙のプレビュー</summary><div id="coverSample"></div></details>
+<details class="coverPreview" id="layoutPreview" hidden><summary>A4の配置を確認</summary><div id="layoutSample"></div></details>
 <p class="note" id="printNote"></p><p class="error" id="printError" role="status"></p><div class="dialogFoot"><button type="button" id="getPDF" class="secondary"><i data-icon="download"></i>PDFを保存</button><button class="primary" id="doPrint"><i data-icon="printer"></i>印刷する</button></div></form></dialog>
 <dialog id="zoomDialog"><div class="dialogTop"><h2 id="zoomTitle"></h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div><div id="zoomSheet"></div><div class="dialogFoot"><button type="button" class="secondary" id="zoomOther"></button></div></dialog>
 <div id="printArea" aria-hidden="true"></div><div role="status" id="toast"></div>
@@ -962,6 +970,30 @@ const Planner = (() => {
     });
     return svg;
   }
+  const a4={w:210,h:297};
+  function fourUp(pages,paper,label){
+    const {w,h}=paper;
+    const x0=a4.w/2-w;
+    const svg=paperSvg(a4.w,a4.h,label);
+    pages.forEach((page,slot)=>{
+      if(!page)return;
+      page.setAttribute('x',x0+(slot%2)*w);
+      page.setAttribute('y',Math.floor(slot/2)*h);
+      // Nested SVG viewports use the outer A4 coordinate system (millimetres).
+      page.setAttribute('width',w);
+      page.setAttribute('height',h);
+      svg.append(page);
+    });
+    const guides=node('g',{stroke:'#a6aaa6','stroke-width':.16,'stroke-dasharray':'1.4 1',fill:'none'});
+    for(const x of [x0,a4.w/2,a4.w-x0]){
+      if(x>0 && x<a4.w)guides.append(node('line',{x1:x,y1:0,x2:x,y2:2*h}));
+    }
+    for(const y of [h,2*h]){
+      if(y<a4.h)guides.append(node('line',{x1:x0,y1:y,x2:a4.w-x0,y2:y}));
+    }
+    svg.append(guides);
+    return svg;
+  }
   async function raster(svg,w,h) {
     const scale=14; // dots per millimetre (about 356 dpi)
     const canvas=document.createElement('canvas');
@@ -998,7 +1030,7 @@ const Planner = (() => {
     put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
     return new Blob(parts,{type:'application/pdf'});
   }
-  return {weekNames,defaultDateColors,defaultTrackerColor,titleFonts,defaultHeading,weeklyTitle,makeHeadingArt,dateFonts,dateMark,serial,readDate,add,daysOf,periodLabel,sheet,coverSheet,raster,makePDF};
+  return {weekNames,defaultDateColors,defaultTrackerColor,titleFonts,defaultHeading,weeklyTitle,makeHeadingArt,dateFonts,dateMark,serial,readDate,add,daysOf,periodLabel,sheet,coverSheet,a4,fourUp,raster,makePDF};
 })();
 
 </script>
@@ -1033,7 +1065,7 @@ const Planner = (() => {
     $('dateFont').add(new Option(font.label,key));
   }
   const defaults=()=>({
-    date:serial(new Date()),includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',dateFont:'sans',undatedWeekday:true,
+    date:serial(new Date()),printLayout:"single",includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',dateFont:'sans',undatedWeekday:true,
     dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
     trackerColor:defaultTrackerColor,titleFont:'serif',heading:defaultHeading,headingArt:null,paper:{...defaultPaper},rules:[],habitRows:[]
   });
@@ -1046,6 +1078,7 @@ const Planner = (() => {
   try{
     const data=JSON.parse(localStorage.getItem(KEY)||'null');
     if(data){
+      if(['duplex4','simplex4'].includes(data.printLayout))state.printLayout=data.printLayout;
       state.includeCover=data.includeCover!==false;
       state.holidayColor=data.holidayColor!==false;
       if(Array.isArray(data.breaks)){
@@ -1100,10 +1133,51 @@ const Planner = (() => {
       for(const side of plan.sides)yield sheet(weekSettings,side);
     }
   }
+  function fitsFourUp(paper){
+    return paper.w*2<=Planner.a4.w && paper.h*2<=Planner.a4.h;
+  }
+  function* printPages(plan,settings){
+    if(plan.layout==='single'){
+      yield* outputSheets(plan,settings);
+      return;
+    }
+    let number=1;
+    if(plan.layout==='simplex4'){
+      let slots=[];
+      for(const page of outputSheets(plan,settings)){
+        slots.push(page);
+        if(slots.length===4){
+          yield Planner.fourUp(slots,settings.paper,'A4 '+number+'枚目');
+          number++;slots=[];
+        }
+      }
+      if(slots.length)yield Planner.fourUp(slots,settings.paper,'A4 '+number+'枚目');
+      return;
+    }
+    // Leaf 0 has the optional cover and L1. Leaf k has Rk and L(k+1).
+    // Each back swaps columns, so a long-edge turn pairs the same cut pieces.
+    const weekPage=(index,side)=>sheet({...settings,date:serial(add(plan.first,7*index))},side);
+    for(let firstLeaf=0;firstLeaf<=plan.count;firstLeaf+=4,number++){
+      const front=[],back=[];
+      for(let slot=0;slot<4 && firstLeaf+slot<=plan.count;slot++){
+        const leaf=firstLeaf+slot;
+        if(plan.sides.includes('right')){
+          if(leaf>0)front[slot]=weekPage(leaf-1,'right');
+          else if(plan.cover)front[slot]=coverSheet(settings,plan.first,plan.last);
+        }
+        if(plan.sides.includes('left') && leaf<plan.count){
+          const mirrored=slot%2===0?slot+1:slot-1;
+          back[mirrored]=weekPage(leaf,'left');
+        }
+      }
+      if(plan.sides.includes('right'))yield Planner.fourUp(front,settings.paper,'A4 '+number+'枚目・表');
+      if(plan.sides.includes('left'))yield Planner.fourUp(back,settings.paper,'A4 '+number+'枚目・裏');
+    }
+  }
   function buildPrint(plan=outputPlan(state.date,state.date,['left','right'])){
-    $('pageStyle').textContent='@page { size: '+state.paper.w+'mm '+state.paper.h+'mm; margin: 0; }';
+    $('pageStyle').textContent='@page { size: '+plan.stock.w+'mm '+plan.stock.h+'mm; margin: 0; }';
     const pages=document.createDocumentFragment();
-    for(const page of outputSheets(plan,state))pages.append(page);
+    for(const page of printPages(plan,state))pages.append(page);
     $('printArea').replaceChildren(pages);
   }
   function render(){
@@ -1309,7 +1383,13 @@ const Planner = (() => {
     const count=Math.round((utc(last)-utc(first))/86400000+1)/7;
     // Recto pass starts with the cover; the first verso is the first weekly left page.
     const cover=state.includeCover && sides.includes('right');
-    return {first,last,count,sides,cover,pages:count*sides.length+Number(cover)};
+    const logicalPages=count*sides.length+Number(cover);
+    const layout=fitsFourUp(state.paper)?state.printLayout:'single';
+    const stock=layout==='single'?state.paper:Planner.a4;
+    let pages=logicalPages;
+    if(layout==='simplex4')pages=Math.ceil(logicalPages/4);
+    if(layout==='duplex4')pages=Math.ceil((count+1)/4)*sides.length;
+    return {first,last,count,sides,cover,logicalPages,layout,stock,pages};
   }
   function printPlan(){
     return outputPlan(rangeMode()?$('printFrom').value:state.date,rangeMode()?$('printUntil').value:state.date,getSides());
@@ -1319,26 +1399,61 @@ const Planner = (() => {
     $('printRange').hidden=!range;
     for(const el of [$('printFrom'),$('printUntil')]){el.required=range;el.disabled=!range}
     $('printUntil').setCustomValidity(range && $('printFrom').value>$('printUntil').value?'終了日を開始日以降にしてください。':'');
+    const fits=fitsFourUp(state.paper);
+    const layout=fits?state.printLayout:'single';
+    $('printLayout').value=layout;
+    for(const option of $('printLayout').options)option.disabled=option.value!=='single' && !fits;
+    $('layoutHint').hidden=fits;
     $('includeCover').checked=state.includeCover;
+    const simplex=layout==='simplex4',duplex=layout==='duplex4';
+    document.querySelector('label[for="includeCover"]').textContent=simplex?'先頭に表紙を付ける':'最初の左ページの裏に表紙を付ける';
     const side=$('side').value,options=$('side').options;
     options[0].textContent=state.includeCover?'見開き両方（表紙付き）':'見開き両方（各週2ページ）';
-    options[1].textContent=state.includeCover?'裏面（各週の左ページ）':'左ページのみ（穴は右）';
-    options[2].textContent=state.includeCover?'表面（表紙＋各週の右ページ）':'右ページのみ（穴は左）';
+    options[1].textContent=duplex?'裏面のみ（各週の左ページ）':state.includeCover && !simplex?'裏面（各週の左ページ）':'左ページのみ（穴は右）';
+    options[2].textContent=duplex?'表面のみ（各週の右ページ'+(state.includeCover?'＋表紙':'')+'）':state.includeCover && !simplex?'表面（表紙＋各週の右ページ）':'右ページのみ'+(state.includeCover?'（表紙付き）':'（穴は左）');
+    $('layoutPreview').hidden=!plan || layout==='single';
+    showLayoutSample(plan);
     $('coverPreview').hidden=!plan?.cover;
     $('coverSample').replaceChildren(...(plan?.cover?[coverSheet(state,plan.first,plan.last)]:[]));
     const display=d=>serial(d).replaceAll('-','/')+'('+weekNames[d.getDay()]+')';
-    $('printSummary').textContent=plan?display(plan.first)+' 〜 '+display(plan.last)+'\n'+plan.count+'週間・'+plan.pages+'ページ'+(plan.cover?'（表紙1ページを含む）':'')+' ／ '+paperLabel()+(state.dates?'':' ／ 日付なし'):'開始日と終了日を順に指定してください。';
+    if(plan){
+      const total=plan.count+'週間・'+plan.logicalPages+'ページ'+(plan.cover?'（表紙を含む）':'');
+      const size=layout==='single'?paperLabel():'A4 '+(duplex && side==='both'?plan.pages/2+'枚・両面':plan.pages+'枚')+' ／ 仕上がり '+paperLabel();
+      $('printSummary').textContent=display(plan.first)+' 〜 '+display(plan.last)+'\n'+total+' ／ '+size+(state.dates?'':' ／ 日付なし');
+    }else $('printSummary').textContent='開始日と終了日を順に指定してください。';
     let note;
-    if(side==='both'){
+    if(duplex){
+      note=side==='both'?'長辺とじで両面印刷します。':'同じ期間の表面と裏面を、同じ用紙の表裏に長辺とじの向きで印刷します。';
+      note+=' 破線で切り分け、各用紙の表を上にして左上、右上、左下、右下の順に重ねてください。';
+      if(!state.includeCover)note+=' 最初の左ページの表側は空白です。';
+    }else if(simplex){
+      note='片面印刷します。各用紙の左上、右上、左下、右下の順にページを並べています。破線で切り分けてください。';
+    }else if(side==='both'){
       note=plan?.cover?'表紙、最初の週の左ページ、右ページの順です。穴を左にした表紙から、縦・長辺とじで両面印刷してください。':'各週の左、右の順に出力します。穴の向きに合わせて左右別々に印刷できます。';
     }else if(side==='left'){
       note=state.includeCover?'穴は右です。最初の左ページは、表紙を印刷した用紙の裏に印刷します。':'印刷面を正面から見て、穴が右に来る向きで給紙してください。';
     }else{
       note=state.includeCover?'穴は左です。1枚目に表紙、2枚目以降に各週の右ページを印刷します。':'印刷面を正面から見て、穴が左に来る向きで給紙してください。';
     }
-    $('printNote').textContent=note+' 用紙 '+state.paper.w+' × '+state.paper.h+' mm、倍率100%（実際のサイズ）、余白なし、ヘッダー・フッターなしで印刷してください。';
+    const stock=layout==='single'?'用紙 '+state.paper.w+' × '+state.paper.h+' mm':'用紙 A4 縦、1枚あたり1ページ';
+    $('printNote').textContent=note+' '+stock+'、倍率100%（実際のサイズ）、余白なし、ヘッダー・フッターなしで印刷してください。';
     $('printError').textContent='';
   }
+  function showLayoutSample(plan){
+    const area=$('layoutSample');
+    area.replaceChildren();
+    if(!plan || plan.layout==='single' || !$('layoutPreview').open)return;
+    const limit=plan.layout==='duplex4'?plan.sides.length:1;
+    let shown=0;
+    for(const page of printPages(plan,state)){
+      const figure=document.createElement('figure'),caption=document.createElement('figcaption');
+      caption.textContent=page.getAttribute('aria-label');
+      figure.append(caption,page);area.append(figure);
+      if(++shown===limit)break;
+    }
+  }
+  $('layoutPreview').ontoggle=()=>showLayoutSample(printPlan());
+  $('printLayout').onchange=e=>{state.printLayout=e.target.value;persist();buildPrint();printDescription()};
   $('side').onchange=printDescription;
   $('includeCover').onchange=e=>{state.includeCover=e.target.checked;persist();buildPrint();printDescription()};
   $('printForm').querySelectorAll('[name=printMode]').forEach(el=>el.onchange=printDescription);
@@ -1374,18 +1489,18 @@ const Planner = (() => {
     if(!plan)return;
     const job=Symbol();
     pdfJob=job;setPDFBusy(true);
-    const settings={...state}, {w,h}=settings.paper;
+    const settings={...state}, {w,h}=plan.stock;
     try{
       const images=[];
-      for(const page of outputSheets(plan,settings)){
+      for(const page of printPages(plan,settings)){
         if(pdfJob!==job)return;
         $('printError').textContent='PDFを作成中… '+(images.length+1)+' / '+plan.pages+' ページ';
         images.push(await Planner.raster(page,w,h));
       }
       if(pdfJob!==job)return;
-      const pdf=Planner.makePDF(images,w,h,plan.cover && plan.sides.length===2),url=URL.createObjectURL(pdf),a=document.createElement('a');
+      const pdf=Planner.makePDF(images,w,h,(plan.layout==='duplex4' || (plan.layout==='single' && plan.cover)) && plan.sides.length===2),url=URL.createObjectURL(pdf),a=document.createElement('a');
       const span=plan.count>1?serial(plan.first)+'_'+serial(plan.last):(state.dates?serial(plan.first):'日付なし');
-      a.href=url;a.download='MIERU planner_'+span+'_'+(plan.sides.length===2?'見開き':plan.sides[0]==='left'?'左':'右')+(plan.cover?'_表紙付き':'')+'.pdf';
+      a.href=url;a.download='MIERU planner_'+span+'_'+(plan.sides.length===2?'見開き':plan.sides[0]==='left'?'左':'右')+(plan.cover?'_表紙付き':'')+(plan.layout==='single'?'':plan.layout==='duplex4'?'_A4両面4面':'_A4片面4面')+'.pdf';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
       $('printDialog').close();toast(plan.pages+'ページのPDFを作成しました');
     }catch{if(pdfJob===job)$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
