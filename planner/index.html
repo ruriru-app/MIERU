@@ -151,6 +151,10 @@
   .planTools label,.planTools .paperBtn{font-size:.81rem}
   .planTools .paperBtn{padding-inline:6px}
 }
+.habitCard .habitBtn{width:100%;padding:0;border-radius:5px}
+#habitPeriods[open] #habitPeriodList{margin-block:8px}
+#habitPeriodFields{margin:0}
+#copyUsualHabits[hidden]{display:none}
 
 </style><style id="pageStyle"></style>
 </head>
@@ -195,7 +199,9 @@
 <p class="note calendarHint">期間中は専用のTODOに切り替え、日付欄の右端に期間名を印刷します。</p>
 <div id="periodList"></div><button type="button" class="addBtn" id="addPeriod"><i data-icon="plus"></i>期間を追加</button></details>
 </section>
-<button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>Habit Tracker</strong><small>習慣の項目と右下のレイアウト</small></span><i data-icon="next"></i></button>
+<section class="card habitCard"><button type="button" class="habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>Habit Tracker</strong><small>普段の項目と右下のレイアウト</small></span><i data-icon="next"></i></button>
+<details class="dateOptions" id="habitPeriods"><summary id="habitPeriodCount">期間別の項目</summary><div id="habitPeriodList"></div>
+<button type="button" class="addBtn" id="addHabitPeriod"><i data-icon="plus"></i>期間を追加</button></details></section>
 </aside>
 <section class="previewCard" aria-label="印刷プレビュー"><div class="previewHead"><h2><i data-icon="book"></i>見開きプレビュー</h2>
 <div class="previewTools"><button class="paperBtn" id="openPaper"><i data-icon="sliders"></i><span>用紙設定</span></button>
@@ -225,14 +231,21 @@
 <label class="fieldLabel" for="ruleText">TODOの内容</label><input id="ruleText" type="text" required maxlength="32" placeholder="例：英単語の復習" autocomplete="off">
 <fieldset><legend>繰り返す曜日</legend><div class="dayChecks" id="dayChecks"></div><div class="quick"><button type="button" id="weekdays">平日</button><button type="button" id="alldays">毎日</button></div></fieldset>
 <p class="note">選んだ曜日の欄に毎週印刷します。1日6件まで登録できます。</p><p class="error" id="ruleError" role="alert"></p><div class="dialogFoot"><button id="deleteRule" type="button" class="danger">削除</button><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary">保存する</button></div></form></dialog>
-<dialog id="habitDialog"><form id="habitForm"><div class="dialogTop"><h2>Habit Tracker</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
-<p class="note firstNote">追加した項目だけ印刷します。タイトルを空欄にすると、7日分のチェック欄だけが残ります。</p>
+<dialog id="habitDialog" aria-labelledby="habitTitle"><form id="habitForm"><div class="dialogTop"><h2 id="habitTitle">Habit Tracker</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<fieldset id="habitPeriodFields" hidden disabled>
+<div id="habitTodoSource"><label class="fieldLabel" for="habitTodoPeriod">TODOの期間からコピー</label><select id="habitTodoPeriod"></select></div>
+<label class="fieldLabel" for="habitPeriodName">期間名</label><input type="text" id="habitPeriodName" required placeholder="例：冬期講習">
+<div class="fieldGrid"><label>開始日<input type="date" id="habitFrom" min="1900-01-01" max="2199-12-31" required></label><label>終了日<input type="date" id="habitUntil" min="1900-01-01" max="2199-12-31" required></label></div>
+<p class="note calendarHint">この期間だけ、下の項目に切り替わります。重なる日は後から追加した期間を優先します。</p>
+</fieldset>
+<p class="note firstNote">タイトルを空欄にすると、チェック欄だけを印刷します。</p>
 <div id="habitInputs"></div><button type="button" class="addBtn habitAdd" id="addHabit"><i data-icon="plus"></i>項目を追加</button><p class="habitCount" id="habitCount" aria-live="polite"></p>
-<label class="fieldLabel" for="trackerWeekday">曜日の表記</label>
+<button type="button" class="resetColors" id="copyUsualHabits" hidden>普段の項目をコピー</button>
+<div id="habitLayout"><label class="fieldLabel" for="trackerWeekday">曜日の表記</label>
 <select id="trackerWeekday"><option value="kanji">漢字</option><option value="initial">英語の頭文字</option></select>
 <label class="fieldLabel" for="trackerFooter">Habit Trackerの下の欄</label>
-<select id="trackerFooter"><option value="blank">空欄（無地）</option><option value="ruled">B罫（6 mm）</option><option value="todo">Weekly TODO</option></select>
-<div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
+<select id="trackerFooter"><option value="blank">空欄（無地）</option><option value="ruled">B罫（6 mm）</option><option value="todo">Weekly TODO</option></select></div>
+<p class="error" id="habitError" role="alert"></p><div class="dialogFoot"><button type="button" id="deleteHabitPeriod" class="danger" hidden>期間を削除</button><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
 <dialog id="paperDialog"><form id="paperForm"><div class="dialogTop"><h2>用紙設定</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
 <p class="note firstNote">紙の端から端までの寸法を入力してください。</p>
 <div class="fieldGrid"><label>用紙の幅（mm）<input type="number" id="paperW" required min="90" max="160" step="0.5"></label><label>用紙の高さ（mm）<input type="number" id="paperH" required min="135" max="230" step="0.5"></label></div>
@@ -504,6 +517,23 @@ const Planner = (() => {
     const endYear=last.getFullYear()!==first.getFullYear()?last.getFullYear()+'年':'';
     return first.getFullYear()+'年'+monthDay(first)+' 〜 '+endYear+monthDay(last);
   }
+  function weeklyHabits(state,days){
+    const rows=new Map();
+    days.forEach((day,column)=>{
+      const date=serial(day);
+      const period=state.habitPeriods?.find(p=>p.from<=date && date<=p.until);
+      const occurrences=new Map();
+      for(const title of period?.rows ?? state.habitRows){
+        // Match repeated names, including blank handwriting rows, by their occurrence that day.
+        const occurrence=occurrences.get(title)||0;
+        occurrences.set(title,occurrence+1);
+        const key=JSON.stringify([title,occurrence]);
+        if(!rows.has(key))rows.set(key,{title,columns:[]});
+        rows.get(key).columns.push(column);
+      }
+    });
+    return Array.from(rows.values());
+  }
   function coverSheet(state,first,last){
     const {w,h,inner,outer}=state.paper;
     const family=plannerFonts[state.plannerFont].family;
@@ -635,19 +665,23 @@ const Planner = (() => {
       text(x+1.8,y+4.2,'Habit Tracker',3.05,dateInk(state.trackerColor,green),600);
       const inside=bw-3.2, cell=Math.min(3.8,inside*.102), gx=x+bw-1.6-cell*7;
       let noteY=y+headerHeight;
-      if(state.habitRows.length){
+      const habits=weeklyHabits(state,days);
+      if(habits.length){
         const weekdayHeight=5.3;
         const firstRowY=y+headerHeight+weekdayHeight;
         const letters=state.trackerWeekday==='initial'?'SMTWTFS':weekNames;
         days.forEach((d,i)=>text(gx+(i+.5)*cell,y+headerHeight+weekdayHeight/2+.75,
           letters[d.getDay()],2.06,muted,500,{'text-anchor':'middle'}));
-        state.habitRows.forEach((title,i)=>{
-          const yy=firstRowY+i*rowHeight,mid=yy+rowHeight/2;
+        const footerRoom=state.trackerFooter==='todo'?16:state.trackerFooter==='ruled'?6.5:.5;
+        const habitHeight=Math.min(rowHeight,(y+bh-firstRowY-footerRoom)/habits.length);
+        const box=Math.min(2.08,habitHeight*.66);
+        habits.forEach(({title,columns},i)=>{
+          const yy=firstRowY+i*habitHeight,mid=yy+habitHeight/2;
           line(x,yy,x+bw,yy,rule,.15);
-          entry(x+1.6,mid,title,gx-x-2.3,Math.min(2.25,rowHeight*.38));
-          for(let j=0;j<7;j++)rect(gx+(j+.5)*cell-1.04,mid-1.04,2.08,2.08,'none','#889980',.19,.25);
+          entry(x+1.6,mid,title,gx-x-2.3,Math.min(2.25,habitHeight*.38));
+          for(const j of columns)rect(gx+(j+.5)*cell-box/2,mid-box/2,box,box,'none','#889980',.19,.25);
         });
-        noteY=firstRowY+state.habitRows.length*rowHeight;
+        noteY=firstRowY+habits.length*habitHeight;
         line(x,noteY,x+bw,noteY,pale);
       }
       if(state.trackerFooter==='blank')return;
@@ -786,7 +820,7 @@ const Planner = (() => {
   const defaults=()=>({
     date:serial(new Date()),printLayout:"single",printSide:"both",printMode:"range",cutLines:true,includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
     dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
-    trackerColor:defaultTrackerColor,plannerFont:'sans',heading:defaultHeading,paper:{...defaultPaper},rules:[],todoPeriods:[],habitRows:[]
+    trackerColor:defaultTrackerColor,plannerFont:'sans',heading:defaultHeading,paper:{...defaultPaper},rules:[],todoPeriods:[],habitRows:[],habitPeriods:[]
   });
   const pBounds={w:[90,160],h:[135,230],inner:[10,24],outer:[3,10],vertical:[4,12]};
   const paperFields={w:'paperW',h:'paperH',inner:'gutter',outer:'outer',vertical:'vertical'};
@@ -802,6 +836,7 @@ const Planner = (() => {
   function copyRules(rules){
     return rules.map(r=>({...r,days:[...r.days]}));
   }
+  const loadHabitRows=rows=>rows.filter(v=>typeof v==='string').slice(0,maxHabits).map(v=>v.slice(0,16));
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   function readSettings(data){
     const state=defaults();
@@ -837,7 +872,12 @@ const Planner = (() => {
       // Earlier versions always stored four strings, including unused form placeholders.
       const rows=Array.isArray(data.habitRows)?data.habitRows:
         (Array.isArray(data.habits)?data.habits.filter(v=>typeof v==='string' && v.trim()):[]);
-      state.habitRows=rows.slice(0,maxHabits).filter(v=>typeof v==='string').map(v=>v.slice(0,16));
+      state.habitRows=loadHabitRows(rows);
+      if(Array.isArray(data.habitPeriods)){
+        state.habitPeriods=data.habitPeriods.filter(p=>p && typeof p.id==='string' && typeof p.name==='string' &&
+          p.name.trim() && validRange(p.from,p.until) && Array.isArray(p.rows))
+          .map(p=>({...p,rows:loadHabitRows(p.rows)}));
+      }
       state.rules=loadRules(data.rules);
       if(Array.isArray(data.todoPeriods)){
         state.todoPeriods=data.todoPeriods.filter(p=>p && typeof p.id==='string' && typeof p.name==='string' &&
@@ -920,7 +960,7 @@ const Planner = (() => {
     state=readSettings(structuredClone(record));baseState=structuredClone(state);unsaved=false;
     setRangeInputs();renderPlanList();
     $('side').value=state.printSide;$('printForm').elements.printMode.value=state.printMode;
-    $('savedTodos').open=false;$('todoPeriods').open=false;
+    $('savedTodos').open=false;$('todoPeriods').open=false;$('habitPeriods').open=false;
     status();render();
     const font=state.plannerFont;
     if(plannerFonts[font].file){
@@ -1105,6 +1145,10 @@ const Planner = (() => {
       const range=periodLabel(readDate(period.from),readDate(period.until));
       list.append(editRow(period.name,range+' ／ TODO '+period.rules.length+'件',()=>openPeriod(period)));
     }
+    const habits=state.habitPeriods;
+    $('habitPeriodCount').textContent=habits.length?'期間別の項目（'+habits.length+'件）':'期間別の項目';
+    $('habitPeriodList').replaceChildren(...habits.map(period=>editRow(period.name,
+      periodLabel(readDate(period.from),readDate(period.until))+' ／ '+period.rows.length+'項目',()=>openHabitEditor(period))));
   }
   $('date').onclick=e=>{try{e.target.showPicker?.()}catch{/* The native input can still be edited. */}};
   $('date').onchange=e=>{
@@ -1237,6 +1281,7 @@ const Planner = (() => {
     const owner=ruleOwner();owner.rules=owner.rules.filter(r=>r.id!==editing);
     finishRule('TODOを削除しました');
   };
+  let habitPeriodDraft=null;
   function numberHabitRows(){
     const rows=Array.from($('habitInputs').children);
     rows.forEach((row,i)=>{
@@ -1245,6 +1290,7 @@ const Planner = (() => {
     });
     $('addHabit').disabled=rows.length>=maxHabits;
     $('habitCount').textContent=rows.length+' / '+maxHabits+' 項目';
+    $('copyUsualHabits').hidden=!habitPeriodDraft || rows.length>0 || !state.habitRows.length;
   }
   function appendHabit(value){
     const row=document.createElement('div'),label=document.createElement('label');
@@ -1261,9 +1307,20 @@ const Planner = (() => {
     const input=appendHabit('');
     numberHabitRows();input.focus();
   };
-  $('openHabits').onclick=()=>{
+  function openHabitEditor(period=null){
+    habitPeriodDraft=period;
+    $('habitTitle').textContent=period?'期間別のHabit Tracker':'Habit Tracker';
+    $('habitPeriodFields').hidden=$('habitPeriodFields').disabled=!period;
+    $('habitLayout').hidden=!!period;$('deleteHabitPeriod').hidden=!period?.id;
+    $('habitError').textContent='';
+    if(period){
+      $('habitPeriodName').value=period.name;$('habitFrom').value=period.from;$('habitUntil').value=period.until;
+      $('habitTodoSource').hidden=!!period.id || !state.todoPeriods.length;
+      $('habitTodoPeriod').replaceChildren(new Option('期間を選ぶ',''),...state.todoPeriods.map(p=>
+        new Option(p.name+'（'+p.from+' 〜 '+p.until+'）',p.id)));
+    }
     $('habitInputs').replaceChildren();
-    state.habitRows.forEach(appendHabit);
+    (period?period.rows:state.habitRows).forEach(appendHabit);
     numberHabitRows();
     const weekdayOptions=$('trackerWeekday').options;
     weekdayOptions[0].textContent='漢字（'+orderedDays().map(day=>weekNames[day]).join('')+'）';
@@ -1271,12 +1328,34 @@ const Planner = (() => {
     $('trackerWeekday').value=state.trackerWeekday;
     $('trackerFooter').value=state.trackerFooter;
     $('habitDialog').showModal();
+  }
+  $('openHabits').onclick=()=>openHabitEditor();
+  $('addHabitPeriod').onclick=()=>openHabitEditor({name:'',from:state.date,until:state.date,rows:[]});
+  $('habitTodoPeriod').onchange=e=>{
+    const period=state.todoPeriods.find(p=>p.id===e.target.value);
+    if(period){$('habitPeriodName').value=period.name;$('habitFrom').value=period.from;$('habitUntil').value=period.until}
+  };
+  $('copyUsualHabits').onclick=()=>{
+    state.habitRows.forEach(appendHabit);numberHabitRows();
+  };
+  $('deleteHabitPeriod').onclick=()=>{
+    if(!habitPeriodDraft?.id || !window.confirm('「'+habitPeriodDraft.name+'」のHabit Tracker設定を削除しますか？'))return;
+    state.habitPeriods=state.habitPeriods.filter(p=>p.id!==habitPeriodDraft.id);
+    $('habitDialog').close();update();if(storageOK)toast('期間別の項目を削除しました');
   };
   $('habitForm').onsubmit=e=>{
     e.preventDefault();
-    state.habitRows=Array.from($('habitInputs').querySelectorAll('input'),i=>i.value.trim());
-    state.trackerFooter=$('trackerFooter').value;
-    state.trackerWeekday=$('trackerWeekday').value;
+    const rows=Array.from($('habitInputs').querySelectorAll('input'),i=>i.value.trim());
+    if(habitPeriodDraft){
+      const name=$('habitPeriodName').value.trim(),from=$('habitFrom').value,until=$('habitUntil').value;
+      if(!name){$('habitError').textContent='期間名を入力してください。';$('habitPeriodName').focus();return}
+      if(!validRange(from,until)){$('habitError').textContent='終了日は開始日以降にしてください。';$('habitUntil').focus();return}
+      const period={id:habitPeriodDraft.id||newId(),name,from,until,rows};
+      if(habitPeriodDraft.id)state.habitPeriods=state.habitPeriods.map(p=>p.id===period.id?period:p);
+      else state.habitPeriods.unshift(period);
+    }else{
+      state.habitRows=rows;state.trackerFooter=$('trackerFooter').value;state.trackerWeekday=$('trackerWeekday').value;
+    }
     $('habitDialog').close();
     update();
     if(storageOK)toast('Habit Trackerの設定を保存しました');
