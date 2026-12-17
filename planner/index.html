@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="無地のルーズリーフに、曜日ごとのTODOと習慣チェックを印刷できる週間プランナー。日曜・月曜始まりと日付印刷に対応。"><meta name="theme-color" content="#254f42"><title>MIERU プランナー｜週間ルーズリーフプランナー</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="無地のルーズリーフに、曜日ごとのTODOと習慣チェックを印刷できる週間プランナー。日曜・月曜始まりと日付印刷に対応。"><meta name="theme-color" content="#254f42"><title>MIERU planner｜週間ルーズリーフプランナー</title>
 <style>
 :root{color-scheme:light;--ink:#203b33;--muted:#62736b;--green:#295b4a;--dark:#204937;--line:#dbe1da;--sage:#e6eee5;--body:#f8f8f4;--paper:#fffef9;--shadow:0 2px 7px #243a2410;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,"Noto Sans CJK JP",sans-serif;color:var(--ink);background:var(--body);font-size:16px}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #548979;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}button{transition:background .16s,box-shadow .16s}button:active:not(:disabled){filter:brightness(.96)}button svg,.symbol svg,span>svg,h2>svg{width:1.15rem;height:1.15rem;flex:none}.top{background:#fffefa;border-bottom:1px solid #dce1d7}.bar,.shell{max-width:1440px;margin:auto;padding-inline:clamp(18px,4.2vw,72px)}.bar{min-height:72px;display:flex;align-items:center;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.28rem;letter-spacing:.1em;color:#234d3e}.bookmark{position:relative;display:inline-flex;flex-direction:column;gap:4px;justify-content:center;width:31px;height:36px;border-radius:4px 6px 6px 4px;background:#42644c;border:1px solid #314e3a;box-shadow:inset 4px 0 #69806a,inset 6px 0 #aab79c}.bookmark:after{position:absolute;content:"";right:5px;bottom:-3px;width:5px;height:8px;background:#d3a664;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}.bookmark i{height:1px;width:12px;margin-left:11px;background:#e1ddbd}.bookmark i:last-child{width:8px}.tagline{font-size:.85rem;color:var(--muted);padding-left:18px;border-left:1px solid var(--line);letter-spacing:.04em}.topActions{margin-left:auto;display:flex;align-items:center;gap:24px}.saved,.previewFoot>span,.printTop,.primary,.secondary,.paperBtn,.addBtn,.mobileTabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.saved{font-size:.82rem;color:#5b7064}.saved svg{width:17px;height:17px}.primary,.secondary,.paperBtn,.addBtn{border-radius:8px;padding:10px 17px;font-weight:650;min-height:42px}.primary{background:var(--green);color:white}.primary:hover{background:var(--dark)}.printTop{padding-inline:20px}.secondary,.paperBtn{background:#fffefa;border:1px solid #d3dbd1}.secondary:hover,.paperBtn:hover,.iconButton:hover,.weekNav button:hover{background:#eef3ec}.shell{padding-bottom:40px}.heading{padding:30px 0 23px;display:flex;align-items:center;justify-content:space-between}.heading h1{font-size:clamp(1.65rem,2.5vw,2.25rem);letter-spacing:.04em;line-height:1.35;margin:0;font-weight:720}.heading p{color:#64736a;font-size:.9rem;margin:6px 0 0;letter-spacing:.035em;font-variant-numeric:tabular-nums}.weekNav{display:flex;border:1px solid var(--line);border-radius:8px;background:#fffefa;overflow:hidden}.weekNav button{min-height:36px;min-width:40px;display:grid;place-items:center;font-size:.88rem}.weekNav button:nth-child(2){min-width:49px;border-inline:1px solid var(--line)}.workspace{display:grid;grid-template-columns:clamp(265px,23vw,318px) minmax(0,1fr);align-items:start;gap:22px}.settings{display:grid;gap:14px}.card,.previewCard{background:#fffefa;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.card{padding:19px 20px}.sectionHead,.habitBtn,.previewHead,.dialogTop,.dialogFoot,.switchRow,.ruleItem,.heading{display:flex;align-items:center}.sectionHead{gap:10px;margin:0 0 17px}.symbol{display:grid;place-items:center;width:31px;height:31px;background:#eaf0e5;color:#49694e;border-radius:8px;flex:none}.symbol svg{width:17px;height:17px}h2,.habitBtn strong{font-size:1.02rem;margin:0;line-height:1.4;font-weight:700}fieldset{padding:0;border:0;margin:16px 0 0;min-width:0}fieldset.startField{margin:0}.fieldLabel,legend,.fieldGrid label,.habitLabel{font-size:.875rem;font-weight:600}legend{padding:0;margin:0 0 8px}.fieldLabel,.habitLabel{display:block;margin:15px 0 7px}.segments{display:grid;grid-template-columns:1fr 1fr;background:#f0f2ec;border:1px solid #e0e4db;padding:3px;border-radius:8px}.segments label,.dayChecks label{position:relative;cursor:pointer}.segments input,.dayChecks input{position:absolute;width:1px;height:1px;opacity:0}.segments span{border-radius:5px;display:block;text-align:center;font-size:.86rem;font-weight:600;line-height:32px;color:#637267}.segments input:checked+span{background:#fffefa;box-shadow:0 1px 4px #233d2430;color:#254c3a}.segments input:focus-visible+span,.dayChecks input:focus-visible+span{outline:2px solid var(--green);outline-offset:1px}input:not([type=checkbox]):not([type=radio]),select{width:100%;min-width:0;max-width:100%;border:1px solid #cfd8cd;border-radius:7px;background-color:white;min-height:41px;padding:8px 10px;font-size:1rem}input[type=date]{font-variant-numeric:tabular-nums}input::-webkit-date-and-time-value{text-align:left}input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65}.switchRow{border-top:1px solid #e6e9e0;margin-top:17px;padding-top:14px;justify-content:space-between;gap:6px;font-size:.89rem}.switchRow label{cursor:pointer}.switchRow input{appearance:none;cursor:pointer;margin:0;width:36px;height:21px;border:1px solid #aebbae;border-radius:15px;background:#bac2b8;position:relative}.switchRow input:checked{background:var(--green);border-color:var(--green)}.switchRow input:after{content:"";position:absolute;width:15px;height:15px;background:#fff;top:2px;left:2px;border-radius:100%;transition:transform .15s}.switchRow input:checked:after{transform:translateX(15px)}.emptyNote,.note{font-size:.88rem;line-height:1.75;color:#606e65;margin:0}.emptyNote{margin:-3px 0 13px}.addBtn{width:100%;font-size:.91rem;border:1px dashed #91a792;color:#385c43;background:#f5f8f0}.addBtn:hover{background:#e9f0e4}.ruleItem{padding:8px 0;border-top:1px solid #e5e8df;justify-content:space-between;gap:5px}.ruleItem:first-child{padding-top:0;border:0}.ruleItem:last-child{margin-bottom:8px}.ruleItem b{display:block;font-size:.91rem;overflow-wrap:anywhere}.ruleItem small,.habitBtn small{display:block;color:var(--muted);font-size:.79rem;margin-top:4px}.iconButton{min-width:34px;min-height:34px;display:inline-grid;place-items:center;border-radius:5px}.habitBtn{gap:10px;text-align:left}.habitBtn>svg:last-child{margin-left:auto;width:17px}.habitBtn:hover{background:#f4f7f0}.previewCard{overflow:hidden}.previewHead{height:57px;padding:0 21px;justify-content:space-between;gap:8px}.previewHead h2{display:flex;align-items:center;gap:8px}.previewHead h2 svg{color:#5c7262}.paperBtn{font-size:.82rem;padding:5px 10px;min-height:31px}.paperBtn svg{width:15px;height:15px}.desk{border-block:1px solid #dce1d7;background-color:#e7ece2;background-image:radial-gradient(#707e622e .8px,transparent .9px);background-size:12px 12px;padding:clamp(20px,2.7vw,42px) clamp(12px,2.4vw,38px) 15px;display:grid;place-items:center}.spreadWrap{width:100%;max-width:900px}.spread,.captions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,.65vw,10px)}.sheet{min-width:0;position:relative;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #293c2826,0 5px 9px #384a3524,0 13px 23px -10px #30432d30}.sheet>svg{position:relative;display:block;width:100%;height:auto;border-radius:inherit}.sheet.left{background:linear-gradient(90deg,#fffefa 88%,#f6f4eb)}.sheet.right{background:linear-gradient(90deg,#f5f3e9,#fffefa 12%)}.captions{font-size:.79rem;color:#586753;text-align:center;margin-top:12px}.captions b{font-weight:400;color:#879080;padding:0 3px}.previewFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 20px;color:#657367;font-size:.81rem}.previewFoot svg{width:15px;height:15px}.mobileTabs{display:none}dialog{width:min(430px,calc(100% - 26px));border:1px solid var(--line);border-radius:15px;background:#fffefa;color:var(--ink);padding:23px;box-shadow:0 16px 70px #16281c35;max-height:90dvh;overflow:auto}dialog::backdrop{background:#243b3190}.dialogTop{justify-content:space-between;gap:10px;margin-bottom:17px}.dialogTop h2{font-size:1.23rem}.dialogTop button{background:#f0f3ec}.dayChecks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.dayChecks span{display:grid;place-items:center;height:38px;border:1px solid var(--line);border-radius:6px}.dayChecks input:checked+span{background:var(--green);border-color:var(--green);color:#fff}.quick{display:flex;gap:6px;margin:8px 0 14px}.quick button{background:#edf1e8;border-radius:5px;padding:3px 10px;font-size:.85rem}.dialogFoot{justify-content:flex-end;gap:9px;margin-top:20px;flex-wrap:wrap}.dialogFoot button{font-size:.9rem}.danger{margin-right:auto;color:#a34035;text-decoration:underline}.error{color:#983f32;font-size:.86rem;margin:10px 0 0}.error:empty{display:none}.fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fieldGrid input,.habitLabel input{display:block;margin-top:5px}.fieldGrid+label{margin-top:12px}#paperForm .note:not(.firstNote),#printNote{margin-top:14px}.printSummary{background:#eff3e9;border-radius:7px;padding:10px 13px;font-size:.9rem;line-height:1.6}.habitLabel{margin-top:10px}select{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,#587564 50%),linear-gradient(135deg,#587564 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}#printArea{display:none}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:8px;background:#244e3e;color:white;font-size:.9rem;box-shadow:var(--shadow);z-index:3}#toast:not(:empty){padding:10px 16px}
@@ -12,7 +12,7 @@
 </style><style id="pageStyle"></style>
 </head>
 <body>
-<header class="top"><div class="bar"><div class="brand"><span class="bookmark" aria-hidden="true"><i></i><i></i><i></i></span>MIERU プランナー</div><span class="tagline">ルーズリーフプランナー</span><div class="topActions"><span id="saved" class="saved"></span><button class="primary printTop" id="openPrint"><i data-icon="printer"></i>印刷する</button></div></div></header>
+<header class="top"><div class="bar"><div class="brand"><span class="bookmark" aria-hidden="true"><i></i><i></i><i></i></span>MIERU planner</div><span class="tagline">ルーズリーフプランナー</span><div class="topActions"><span id="saved" class="saved"></span><button class="primary printTop" id="openPrint"><i data-icon="printer"></i>印刷する</button></div></div></header>
 <main class="shell">
 <div class="heading"><div><h1>週間プランナー</h1><p id="weekRange"></p></div><nav class="weekNav" aria-label="表示する週"><button id="prevWeek" class="iconButton" aria-label="前の週"><i data-icon="previous"></i></button><button id="thisWeek">今週</button><button id="nextWeek" class="iconButton" aria-label="次の週"><i data-icon="next"></i></button></nav></div>
 <nav class="mobileTabs" aria-label="編集画面"><button id="viewPreview" aria-pressed="true"><i data-icon="book"></i>プレビュー</button><button id="viewSettings" aria-pressed="false"><i data-icon="sliders"></i>設定・TODO</button></nav>
@@ -25,7 +25,7 @@
 <section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="repeat"></i></span><h2>曜日ごとのTODO</h2></div>
 <div id="ruleList"></div><button class="addBtn" id="addRule"><i data-icon="plus"></i>TODOを追加</button>
 </section>
-<button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>習慣チェック</strong><small>右ページのチェック項目</small></span><i data-icon="next"></i></button>
+<button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>Habit Tracker</strong><small>習慣の項目と右下のレイアウト</small></span><i data-icon="next"></i></button>
 </aside>
 <section class="previewCard" aria-label="印刷プレビュー"><div class="previewHead"><h2><i data-icon="book"></i>見開きプレビュー</h2><button class="paperBtn" id="openPaper"><i data-icon="sliders"></i><span>用紙設定</span></button></div>
 <div class="desk"><div class="spreadWrap"><div class="spread"><div class="sheet left" id="leftSheet" role="button" tabindex="0" aria-label="左ページを拡大" title="左ページを拡大"></div><div class="sheet right" id="rightSheet" role="button" tabindex="0" aria-label="右ページを拡大" title="右ページを拡大"></div></div><div class="captions"><span>左ページ <b>·</b> 穴は右</span><span>右ページ <b>·</b> 穴は左</span></div></div></div>
@@ -35,8 +35,11 @@
 <label class="fieldLabel" for="ruleText">TODOの内容</label><input id="ruleText" type="text" required maxlength="32" placeholder="例：英単語の復習" autocomplete="off">
 <fieldset><legend>繰り返す曜日</legend><div class="dayChecks" id="dayChecks"></div><div class="quick"><button type="button" id="weekdays">平日</button><button type="button" id="alldays">毎日</button></div></fieldset>
 <p class="note">選んだ曜日の欄に毎週印刷します。1日6件まで登録できます。</p><p class="error" id="ruleError" role="alert"></p><div class="dialogFoot"><button id="deleteRule" type="button" class="danger">削除</button><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary">保存する</button></div></form></dialog>
-<dialog id="habitDialog"><form id="habitForm"><div class="dialogTop"><h2>習慣チェック</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
-<p class="note firstNote">毎日続けたいことを4つまで印刷できます。空欄は手書きに使えます。</p><div id="habitInputs"></div><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
+<dialog id="habitDialog"><form id="habitForm"><div class="dialogTop"><h2>Habit Tracker</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<p class="note firstNote">毎日続けたいことを4つまで印刷できます。空欄は手書きに使えます。</p><div id="habitInputs"></div>
+<label class="fieldLabel" for="trackerFooter">Habit Trackerの下の欄</label>
+<select id="trackerFooter"><option value="blank">空欄（無地）</option><option value="ruled">B罫（6 mm）</option><option value="todo">Weekly TODO</option></select>
+<div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
 <dialog id="paperDialog"><form id="paperForm"><div class="dialogTop"><h2>用紙設定</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
 <p class="note firstNote">紙の端から端までの寸法を入力してください。</p>
 <div class="fieldGrid"><label>用紙の幅（mm）<input type="number" id="paperW" required min="90" max="160" step="0.5"></label><label>用紙の高さ（mm）<input type="number" id="paperH" required min="135" max="230" step="0.5"></label></div>
@@ -52,7 +55,6 @@
 'use strict';
 const Planner = (() => {
   const weekNames = [...'日月火水木金土'];
-  const english = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
   const ns = 'http://www.w3.org/2000/svg';
   const ink='#34473d', pale='#b0baae', rule='#c1c7bd', muted='#687667', green='#45634e';
   const family='Arial, "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif';
@@ -118,22 +120,21 @@ const Planner = (() => {
     line(left,vertical+5.4,right,vertical+5.4,green,.26);
     const top=vertical+8.3, gapX=2.6, gapY=3.2, bottom=h-vertical;
     const bw=(right-left-gapX)/2, bh=(bottom-top-gapY)/2;
-    function boxHeader(x,y,bw,fill) {rect(x+.14,y+.14,bw-.28,8.85,fill);line(x,y+9,x+bw,y+9,pale)}
+    function boxHeader(x,y,height,fill) {
+      rect(x+.14,y+.14,bw-.28,height-.15,fill);
+      line(x,y+height,x+bw,y+height,pale);
+    }
     function daily(x,y,d){
       const dow=d.getDay(), tint=dow===0?'#f8eee3':dow===6?'#eaf1f2':'#eff3e9';
       const labelColor=dow===0?'#975c46':dow===6?'#466a76':green;
       rect(x,y,bw,bh,'none','#97a391',.24);
-      boxHeader(x,y,bw,tint);
-      if(state.dates){
-        text(x+1.8,y+6.4,mm(d)+'/'+d.getDate(),4.05,labelColor,600,{'font-family':'Georgia, "Times New Roman", serif'});
-      }else{
-        line(x+1.8,y+6.4,x+6.3,y+6.4,pale,.16);
-        text(x+7,y+6.3,'/',3.25,labelColor);
-        line(x+9,y+6.4,x+14,y+6.4,pale,.16);
-      }
-      text(x+bw-1.6,y+5.95,weekNames[dow]+' '+english[dow],2.28,labelColor,600,{'text-anchor':'end'});
-      const goalY=y+16.9;
-      text(x+1.7,y+14.05,'目標',2.18,muted,600);
+      const headerHeight=6;
+      boxHeader(x,y,headerHeight,tint);
+      const weekday='（'+weekNames[dow]+'）';
+      const dateLabel=state.dates?mm(d)+'月'+d.getDate()+'日'+weekday:'　　月　　日'+weekday;
+      text(x+1.8,y+4.2,dateLabel,3.05,labelColor,600);
+      const goalY=y+headerHeight+7.9;
+      text(x+1.7,y+headerHeight+5.05,'目標',2.18,muted,600);
       line(x,goalY,x+bw,goalY,pale);
       const stop=y+bh-10.1, rh=(stop-goalY)/6;
       const tasks=state.rules.filter(r=>r.days.includes(dow));
@@ -157,11 +158,10 @@ const Planner = (() => {
         text(x+bw-7.5,y+bh-1.45,'h',1.75,muted);
         text(x+bw-1.9,y+bh-1.45,'m',1.75,muted);
       }
-      line(x+1.7,y+bh-2.35,x+bw-(state.times?16.1:1.7),y+bh-2.35,rule,.14);
     }
     function weekly(x,y){
-      rect(x,y,bw,bh,'none','#97a391',.24);boxHeader(x,y,bw,'#e7edde');
-      text(x+1.8,y+6.1,'習慣チェック',3.03,green,600);
+      rect(x,y,bw,bh,'none','#97a391',.24);boxHeader(x,y,9,'#e7edde');
+      text(x+1.8,y+6.1,'Habit Tracker',3.03,green,600);
       const inside=bw-3.2, cell=Math.min(3.8,inside*.102), gx=x+bw-1.6-cell*7;
       const headY=y+13.5, rowH=Math.min(6.5,(bh-24)/5.5);
       days.forEach((d,i)=>text(gx+(i+.5)*cell,headY,weekNames[d.getDay()],2.06,muted,500,{'text-anchor':'middle'}));
@@ -173,7 +173,14 @@ const Planner = (() => {
       }
       const noteY=headY+1.2+4*rowH+2.1;
       line(x,noteY,x+bw,noteY,pale);
-      text(x+1.7,noteY+4.7,'今週のTODO',2.35,green,600);
+      if(state.trackerFooter==='blank')return;
+      if(state.trackerFooter==='ruled'){
+        for(let yy=noteY+6;yy<=y+bh-1.5;yy+=6){
+          line(x,yy,x+bw,yy,rule,.15);
+        }
+        return;
+      }
+      text(x+1.7,noteY+4.7,'Weekly TODO',2.55,green,600);
       const space=y+bh-noteY-5.2;
       for(let j=0;j<3;j++){
         const mid=noteY+5.2+space*(j+.5)/3;
@@ -250,7 +257,7 @@ const Planner = (() => {
   }
   document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
   const KEY='weeknote.planner.v1',defaultPaper={w:105,h:148,inner:14,outer:5,vertical:6};
-  const defaults=()=>({date:serial(new Date()),start:0,dates:true,times:false,paper:{...defaultPaper},rules:[],habits:['','','','']});
+  const defaults=()=>({date:serial(new Date()),start:0,dates:true,times:false,trackerFooter:'todo',paper:{...defaultPaper},rules:[],habits:['','','','']});
   const pBounds={w:[90,160],h:[135,230],inner:[10,24],outer:[3,10],vertical:[4,12]};
   const paperFields={w:'paperW',h:'paperH',inner:'gutter',outer:'outer',vertical:'vertical'};
   const validDate=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>='1900-01-01' && v<='2199-12-31' && serial(readDate(v))===v;
@@ -262,6 +269,7 @@ const Planner = (() => {
     if(data){
       if(validDate(data.date))state.date=data.date;
       state.start=data.start===1?1:0;state.dates=data.dates!==false;state.times=data.times===true;
+      if(['blank','ruled','todo'].includes(data.trackerFooter))state.trackerFooter=data.trackerFooter;
       if(validPaper(data.paper))state.paper={...data.paper};
       if(Array.isArray(data.habits))state.habits=Array.from({length:4},(_,i)=>typeof data.habits[i]==='string'?data.habits[i].slice(0,16):'');
       if(Array.isArray(data.rules))state.rules=data.rules.filter(r=>r && typeof r.id==='string' && typeof r.text==='string' && Array.isArray(r.days) && r.days.some(d=>Number.isInteger(d)&&d>=0&&d<7));
@@ -355,9 +363,17 @@ const Planner = (() => {
       lb.className='habitLabel';lb.textContent='項目 '+(i+1);input.type='text';input.maxLength=16;input.value=v;input.placeholder=['例：朝の読書','例：音読','',''][i];
       lb.append(input);$('habitInputs').append(lb);
     });
+    $('trackerFooter').value=state.trackerFooter;
     $('habitDialog').showModal();
   };
-  $('habitForm').onsubmit=e=>{e.preventDefault();state.habits=Array.from($('habitInputs').querySelectorAll('input'),i=>i.value.trim());$('habitDialog').close();update();if(storageOK)toast('習慣チェックを保存しました')};
+  $('habitForm').onsubmit=e=>{
+    e.preventDefault();
+    state.habits=Array.from($('habitInputs').querySelectorAll('input'),i=>i.value.trim());
+    state.trackerFooter=$('trackerFooter').value;
+    $('habitDialog').close();
+    update();
+    if(storageOK)toast('Habit Trackerの設定を保存しました');
+  };
   $('openPaper').onclick=()=>{
     Object.entries(paperFields).forEach(([k,id])=>$(id).value=state.paper[k]);
     $('timeBoxes').checked=state.times;$('paperError').textContent='';$('paperDialog').showModal();
@@ -393,7 +409,7 @@ const Planner = (() => {
       const images=[];
       for(const face of sides)images.push(await Planner.raster(sheet(state,face),w,h));
       const pdf=Planner.makePDF(images,w,h),url=URL.createObjectURL(pdf),a=document.createElement('a');
-      a.href=url;a.download='MIERU プランナー_'+(state.dates?serial(week()[0]):'日付なし')+'_'+(sides.length===2?'見開き':sides[0]==='left'?'左':'右')+'.pdf';
+      a.href=url;a.download='MIERU planner_'+(state.dates?serial(week()[0]):'日付なし')+'_'+(sides.length===2?'見開き':sides[0]==='left'?'左':'右')+'.pdf';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
       $('printError').textContent='';$('printDialog').close();toast('PDFを作成しました');
     }catch{$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
