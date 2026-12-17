@@ -88,6 +88,9 @@
 <p class="emptyNote" id="ruleEmpty">毎週くり返す予定を、指定した曜日の欄に印刷できます。</p>
 <details class="savedTodos" id="savedTodos" hidden><summary id="ruleCount">登録済みのTODO</summary><div id="ruleList"></div></details>
 <button class="addBtn" id="addRule"><i data-icon="plus"></i>TODOを追加</button>
+<details class="dateOptions" id="todoPeriods"><summary id="periodCount">期間別のTODO</summary>
+<p class="note calendarHint">指定した日付だけ、普段のTODOを期間専用のTODOに切り替えます。</p>
+<div id="periodList"></div><button type="button" class="addBtn" id="addPeriod"><i data-icon="plus"></i>期間を追加</button></details>
 </section>
 <button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>Habit Tracker</strong><small>習慣の項目と右下のレイアウト</small></span><i data-icon="next"></i></button>
 </aside>
@@ -103,6 +106,14 @@
 <div class="breakTools"><select aria-label="休みの種類" name="season"><option value="spring">春休み</option><option value="summer">夏休み</option><option value="winter">冬休み</option></select><button type="button" class="removeBreak secondary">削除</button></div>
 <div class="fieldGrid"><label>開始日<input name="from" type="date" required min="1900-01-01" max="2199-12-31"></label><label>終了日<input name="until" type="date" required min="1900-01-01" max="2199-12-31"></label></div>
 </fieldset></template>
+<dialog id="periodDialog" aria-labelledby="periodTitle"><form id="periodForm"><div class="dialogTop"><h2 id="periodTitle">期間を追加</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<label class="fieldLabel" for="periodName">期間名</label><input id="periodName" type="text" required placeholder="例：冬期講習" autocomplete="off">
+<div class="fieldGrid"><label>開始日<input id="periodFrom" type="date" required min="1900-01-01" max="2199-12-31"></label><label>終了日<input id="periodUntil" type="date" required min="1900-01-01" max="2199-12-31"></label></div>
+<fieldset><legend>期間中の曜日別TODO</legend><p class="note calendarHint">TODOを登録しない曜日は空欄になります。期間が重なる日は、後から追加した期間を優先します。</p>
+<details class="savedTodos" id="draftTodos" hidden><summary id="draftCount"></summary><div id="draftRules"></div></details>
+<button type="button" class="addBtn" id="addPeriodRule"><i data-icon="plus"></i>期間中のTODOを追加</button>
+<button type="button" class="resetColors" id="copyUsualRules">普段のTODOをコピーして始める</button></fieldset>
+<p class="error" id="periodError" role="alert"></p><div class="dialogFoot"><button type="button" id="deletePeriod" class="danger">期間を削除</button><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary">期間を保存</button></div></form></dialog>
 <dialog id="ruleDialog"><form id="ruleForm"><div class="dialogTop"><h2 id="ruleTitle">TODOを追加</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
 <label class="fieldLabel" for="ruleText">TODOの内容</label><input id="ruleText" type="text" required maxlength="32" placeholder="例：英単語の復習" autocomplete="off">
 <fieldset><legend>繰り返す曜日</legend><div class="dayChecks" id="dayChecks"></div><div class="quick"><button type="button" id="weekdays">平日</button><button type="button" id="alldays">毎日</button></div></fieldset>
@@ -130,8 +141,8 @@
 <fieldset><legend>印刷期間</legend><div class="segments"><label><input type="radio" name="printMode" value="week" checked><span>表示中の週</span></label><label><input type="radio" name="printMode" value="range"><span>期間を指定</span></label></div></fieldset>
 <div id="printRange" hidden><div class="fieldGrid"><label for="printFrom">開始日<input type="date" id="printFrom" min="1900-01-01" max="2199-12-31"></label><label for="printUntil">終了日<input type="date" id="printUntil" min="1900-01-01" max="2199-12-31"></label></div>
 <p class="note calendarHint">開始日と終了日を含む週を、週の始まりから7日ずつ出力します。</p></div>
-<label class="fieldLabel" for="printLayout">印刷レイアウト</label><select id="printLayout"><option value="single">ルーズリーフに原寸1面</option><option value="duplex4">A4に原寸4面（両面用・長辺とじ）</option><option value="simplex4">A4に原寸4面（片面用・ページ順）</option></select>
-<p class="note" id="layoutHint" hidden>A4に原寸で4面収めるには、用紙設定の幅を105 mm以下、高さを148.5 mm以下にしてください。</p>
+<label class="fieldLabel" for="printLayout">印刷レイアウト</label><select id="printLayout"><option value="single">ルーズリーフに原寸1面</option><option value="duplex4">A4を均等に4分割（両面用・長辺とじ）</option><option value="simplex4">A4を均等に4分割（片面用・ページ順）</option></select>
+<div class="switchRow" id="cutLineRow" hidden><label for="cutLines">中央の切り取り線を表示・印刷する</label><input type="checkbox" id="cutLines" role="switch" checked></div>
 <div class="switchRow"><label for="includeCover">最初の左ページの裏に表紙を付ける</label><input type="checkbox" id="includeCover" role="switch" checked></div>
 <p class="printSummary" id="printSummary" aria-live="polite"></p><label class="fieldLabel" for="side">印刷するページ</label><select id="side"><option value="both">見開き両方（各週2ページ）</option><option value="left">左ページのみ（穴は右）</option><option value="right">右ページのみ（穴は左）</option></select>
 <details class="coverPreview" id="coverPreview"><summary>表紙のプレビュー</summary><div id="coverSample"></div></details>
@@ -906,7 +917,8 @@ const Planner = (() => {
       text(x+1.7,y+headerHeight+5.05,'目標',2.18,muted,600);
       line(x,goalY,x+bw,goalY,pale);
       const stop=y+bh-memoHeight, rh=rowHeight;
-      const tasks=state.rules.filter(r=>r.days.includes(dow));
+      const period=state.todoPeriods?.find(p=>p.from<=date && date<=p.until);
+      const tasks=(period?.rules ?? state.rules).filter(r=>r.days.includes(dow));
       const timeWidth=state.times?10.8:0;
       if(state.times)line(x+bw-timeWidth,goalY,x+bw-timeWidth,stop,pale,.16);
       for(let i=0;i<6;i++){
@@ -971,27 +983,24 @@ const Planner = (() => {
     return svg;
   }
   const a4={w:210,h:297};
-  function fourUp(pages,paper,label){
-    const {w,h}=paper;
-    const x0=a4.w/2-w;
+  const a4Quarter={w:a4.w/2,h:a4.h/2};
+  function fourUp(pages,showCutLines,label){
+    const {w,h}=a4Quarter;
     const svg=paperSvg(a4.w,a4.h,label);
     pages.forEach((page,slot)=>{
       if(!page)return;
-      page.setAttribute('x',x0+(slot%2)*w);
+      page.setAttribute('x',(slot%2)*w);
       page.setAttribute('y',Math.floor(slot/2)*h);
       // Nested SVG viewports use the outer A4 coordinate system (millimetres).
       page.setAttribute('width',w);
       page.setAttribute('height',h);
       svg.append(page);
     });
-    const guides=node('g',{stroke:'#a6aaa6','stroke-width':.16,'stroke-dasharray':'1.4 1',fill:'none'});
-    for(const x of [x0,a4.w/2,a4.w-x0]){
-      if(x>0 && x<a4.w)guides.append(node('line',{x1:x,y1:0,x2:x,y2:2*h}));
+    if(showCutLines){
+      const guides=node('g',{stroke:'#a6aaa6','stroke-width':.16,'stroke-dasharray':'1.4 1',fill:'none'});
+      guides.append(node('line',{x1:w,y1:0,x2:w,y2:a4.h}),node('line',{x1:0,y1:h,x2:a4.w,y2:h}));
+      svg.append(guides);
     }
-    for(const y of [h,2*h]){
-      if(y<a4.h)guides.append(node('line',{x1:x0,y1:y,x2:a4.w-x0,y2:y}));
-    }
-    svg.append(guides);
     return svg;
   }
   async function raster(svg,w,h) {
@@ -1030,7 +1039,7 @@ const Planner = (() => {
     put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
     return new Blob(parts,{type:'application/pdf'});
   }
-  return {weekNames,defaultDateColors,defaultTrackerColor,titleFonts,defaultHeading,weeklyTitle,makeHeadingArt,dateFonts,dateMark,serial,readDate,add,daysOf,periodLabel,sheet,coverSheet,a4,fourUp,raster,makePDF};
+  return {weekNames,defaultDateColors,defaultTrackerColor,titleFonts,defaultHeading,weeklyTitle,makeHeadingArt,dateFonts,dateMark,serial,readDate,add,daysOf,periodLabel,sheet,coverSheet,a4,a4Quarter,fourUp,raster,makePDF};
 })();
 
 </script>
@@ -1065,20 +1074,30 @@ const Planner = (() => {
     $('dateFont').add(new Option(font.label,key));
   }
   const defaults=()=>({
-    date:serial(new Date()),printLayout:"single",includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',dateFont:'sans',undatedWeekday:true,
+    date:serial(new Date()),printLayout:"single",cutLines:true,includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',dateFont:'sans',undatedWeekday:true,
     dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
-    trackerColor:defaultTrackerColor,titleFont:'serif',heading:defaultHeading,headingArt:null,paper:{...defaultPaper},rules:[],habitRows:[]
+    trackerColor:defaultTrackerColor,titleFont:'serif',heading:defaultHeading,headingArt:null,paper:{...defaultPaper},rules:[],todoPeriods:[],habitRows:[]
   });
   const pBounds={w:[90,160],h:[135,230],inner:[10,24],outer:[3,10],vertical:[4,12]};
   const paperFields={w:'paperW',h:'paperH',inner:'gutter',outer:'outer',vertical:'vertical'};
   const validDate=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>='1900-01-01' && v<='2199-12-31' && serial(readDate(v))===v;
   const validPaper=p=>p && Object.entries(pBounds).every(([k,[min,max]])=>Number.isFinite(p[k]) && p[k]>=min && p[k]<=max) && p.w-p.inner-p.outer>=65;
+  function loadRules(value){
+    if(!Array.isArray(value))return [];
+    return value.filter(r=>r && typeof r.id==='string' && typeof r.text==='string' &&
+      Array.isArray(r.days) && r.days.some(d=>Number.isInteger(d) && d>=0 && d<7));
+  }
+  function copyRules(rules){
+    return rules.map(r=>({...r,days:[...r.days]}));
+  }
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const state=defaults();
   let storageOK=true,timer,editing=null,zoom='left';
   try{
     const data=JSON.parse(localStorage.getItem(KEY)||'null');
     if(data){
       if(['duplex4','simplex4'].includes(data.printLayout))state.printLayout=data.printLayout;
+      state.cutLines=data.cutLines!==false;
       state.includeCover=data.includeCover!==false;
       state.holidayColor=data.holidayColor!==false;
       if(Array.isArray(data.breaks)){
@@ -1108,7 +1127,12 @@ const Planner = (() => {
       const rows=Array.isArray(data.habitRows)?data.habitRows:
         (Array.isArray(data.habits)?data.habits.filter(v=>typeof v==='string' && v.trim()):[]);
       state.habitRows=rows.slice(0,maxHabits).filter(v=>typeof v==='string').map(v=>v.slice(0,16));
-      if(Array.isArray(data.rules))state.rules=data.rules.filter(r=>r && typeof r.id==='string' && typeof r.text==='string' && Array.isArray(r.days) && r.days.some(d=>Number.isInteger(d)&&d>=0&&d<7));
+      state.rules=loadRules(data.rules);
+      if(Array.isArray(data.todoPeriods)){
+        state.todoPeriods=data.todoPeriods.filter(p=>p && typeof p.id==='string' && typeof p.name==='string' &&
+          p.name.trim() && validDate(p.from) && validDate(p.until) && p.from<=p.until && Array.isArray(p.rules))
+          .map(p=>({...p,rules:loadRules(p.rules)}));
+      }
     }
   }catch{storageOK=false}
   function status(){
@@ -1133,10 +1157,8 @@ const Planner = (() => {
       for(const side of plan.sides)yield sheet(weekSettings,side);
     }
   }
-  function fitsFourUp(paper){
-    return paper.w*2<=Planner.a4.w && paper.h*2<=Planner.a4.h;
-  }
   function* printPages(plan,settings){
+    settings={...settings,paper:plan.pagePaper};
     if(plan.layout==='single'){
       yield* outputSheets(plan,settings);
       return;
@@ -1147,11 +1169,11 @@ const Planner = (() => {
       for(const page of outputSheets(plan,settings)){
         slots.push(page);
         if(slots.length===4){
-          yield Planner.fourUp(slots,settings.paper,'A4 '+number+'枚目');
+          yield Planner.fourUp(slots,settings.cutLines,'A4 '+number+'枚目');
           number++;slots=[];
         }
       }
-      if(slots.length)yield Planner.fourUp(slots,settings.paper,'A4 '+number+'枚目');
+      if(slots.length)yield Planner.fourUp(slots,settings.cutLines,'A4 '+number+'枚目');
       return;
     }
     // Leaf 0 has the optional cover and L1. Leaf k has Rk and L(k+1).
@@ -1170,8 +1192,8 @@ const Planner = (() => {
           back[mirrored]=weekPage(leaf,'left');
         }
       }
-      if(plan.sides.includes('right'))yield Planner.fourUp(front,settings.paper,'A4 '+number+'枚目・表');
-      if(plan.sides.includes('left'))yield Planner.fourUp(back,settings.paper,'A4 '+number+'枚目・裏');
+      if(plan.sides.includes('right'))yield Planner.fourUp(front,settings.cutLines,'A4 '+number+'枚目・表');
+      if(plan.sides.includes('left'))yield Planner.fourUp(back,settings.cutLines,'A4 '+number+'枚目・裏');
     }
   }
   function buildPrint(plan=outputPlan(state.date,state.date,['left','right'])){
@@ -1196,7 +1218,7 @@ const Planner = (() => {
     $('leftSheet').replaceChildren(sheet(state,'left',true));$('rightSheet').replaceChildren(sheet(state,'right',true));
     $('prevWeek').disabled=!validDate(serial(add(readDate(state.date),-7)));
     $('nextWeek').disabled=!validDate(serial(add(readDate(state.date),7)));
-    renderRules();buildPrint();
+    renderRules();renderPeriods();buildPrint();
   }
   function update(){persist();render()}
   function renderRules(){
@@ -1205,14 +1227,31 @@ const Planner = (() => {
     $('ruleEmpty').hidden=count>0;
     $('savedTodos').hidden=count===0;
     $('ruleCount').textContent='登録済みのTODO（'+count+'件）';
-    if(!count){$('savedTodos').open=false;return}
-    state.rules.forEach(r=>{
-      const row=document.createElement('div'),box=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),edit=document.createElement('button');
-      row.className='ruleItem';b.textContent=r.text;
-      sm.textContent=r.days.length===7?'毎日':orderedDays().filter(d=>r.days.includes(d)).map(d=>weekNames[d]).join('・');
-      edit.className='iconButton';edit.type='button';edit.innerHTML=icon('edit');edit.setAttribute('aria-label',r.text+'を編集');edit.onclick=()=>openRule(r);
-      box.append(b,sm);row.append(box,edit);list.append(row);
-    });
+    if(!count)$('savedTodos').open=false;
+    addRuleRows(list,state.rules);
+  }
+  function editRow(title,detail,onEdit){
+    const row=document.createElement('div'),box=document.createElement('div'),name=document.createElement('b'),info=document.createElement('small'),edit=document.createElement('button');
+    row.className='ruleItem';name.textContent=title;info.textContent=detail;
+    edit.className='iconButton';edit.type='button';edit.innerHTML=icon('edit');
+    edit.setAttribute('aria-label',title+'を編集');edit.onclick=onEdit;
+    box.append(name,info);row.append(box,edit);
+    return row;
+  }
+  function addRuleRows(list,rules){
+    for(const rule of rules){
+      const days=rule.days.length===7?'毎日':orderedDays().filter(d=>rule.days.includes(d)).map(d=>weekNames[d]).join('・');
+      list.append(editRow(rule.text,days,()=>openRule(rule)));
+    }
+  }
+  function renderPeriods(){
+    const list=$('periodList');list.replaceChildren();
+    const count=state.todoPeriods.length;
+    $('periodCount').textContent=count?'期間別のTODO（'+count+'件）':'期間別のTODO';
+    for(const period of state.todoPeriods){
+      const range=periodLabel(readDate(period.from),readDate(period.until));
+      list.append(editRow(period.name,range+' ／ TODO '+period.rules.length+'件',()=>openPeriod(period)));
+    }
   }
   $('date').onchange=e=>{if(validDate(e.target.value)){state.date=e.target.value;update()}else{e.target.reportValidity();e.target.value=state.date}};
   document.querySelectorAll('[name=start]').forEach(r=>r.onchange=()=>{state.start=Number(r.value);update()});
@@ -1263,8 +1302,59 @@ const Planner = (() => {
     $('breakDialog').close();update();
     if(storageOK)toast('長期休みを保存しました');
   };
+  let periodDraft=null;
+  function showDraftRules(){
+    const list=$('draftRules');list.replaceChildren();
+    const rules=periodDraft.rules;
+    $('draftTodos').hidden=!rules.length;
+    $('draftCount').textContent='登録済みのTODO（'+rules.length+'件）';
+    $('copyUsualRules').hidden=rules.length>0 || !state.rules.length;
+    addRuleRows(list,rules);
+  }
+  function openPeriod(period=null){
+    periodDraft=period?{...period,rules:copyRules(period.rules)}:{id:null,rules:[]};
+    $('periodTitle').textContent=period?'期間別のTODOを編集':'期間別のTODOを追加';
+    $('periodName').value=period?.name??'';
+    $('periodFrom').value=period?.from??state.date;
+    $('periodUntil').value=period?.until??state.date;
+    $('deletePeriod').hidden=!period;
+    $('periodError').textContent='';$('draftTodos').open=false;
+    showDraftRules();$('periodDialog').showModal();$('periodName').focus();
+  }
+  $('addPeriod').onclick=()=>openPeriod();
+  $('addPeriodRule').onclick=()=>openRule();
+  $('copyUsualRules').onclick=()=>{
+    periodDraft.rules=copyRules(state.rules);showDraftRules();$('draftTodos').open=true;
+  };
+  $('periodForm').onsubmit=e=>{
+    e.preventDefault();
+    const name=$('periodName').value.trim(),from=$('periodFrom').value,until=$('periodUntil').value;
+    if(!name){$('periodError').textContent='期間名を入力してください。';$('periodName').focus();return}
+    if(!validDate(from)||!validDate(until)||from>until){
+      $('periodError').textContent='終了日は開始日以降にしてください。';$('periodUntil').focus();return;
+    }
+    const period={id:periodDraft.id||newId(),name,from,until,rules:periodDraft.rules};
+    if(periodDraft.id){
+      const index=state.todoPeriods.findIndex(p=>p.id===period.id);
+      state.todoPeriods[index]=period;
+    }else state.todoPeriods.unshift(period);
+    $('periodDialog').close();update();if(storageOK)toast('期間別のTODOを保存しました');
+  };
+  $('deletePeriod').onclick=()=>{
+    if(!periodDraft.id || !window.confirm('「'+periodDraft.name+'」と、この期間のTODOを削除しますか？'))return;
+    state.todoPeriods=state.todoPeriods.filter(p=>p.id!==periodDraft.id);
+    $('periodDialog').close();update();if(storageOK)toast('期間を削除しました');
+  };
+  const ruleOwner=()=>$('periodDialog').open?periodDraft:state;
+  function finishRule(message){
+    $('ruleDialog').close();
+    if($('periodDialog').open){showDraftRules();return}
+    update();if(storageOK)toast(message);
+  }
   function openRule(r=null){
-    editing=r?.id??null;$('ruleTitle').textContent=r?'TODOを編集':'TODOを追加';$('deleteRule').hidden=!r;
+    editing=r?.id??null;
+    $('ruleTitle').textContent=($('periodDialog').open?'期間中の':'')+(r?'TODOを編集':'TODOを追加');
+    $('deleteRule').hidden=!r;
     $('ruleText').value=r?.text??'';$('ruleError').textContent='';$('dayChecks').replaceChildren();
     orderedDays().forEach(d=>{
       const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
@@ -1281,15 +1371,17 @@ const Planner = (() => {
     e.preventDefault();
     const value=$('ruleText').value.trim(),days=checks().filter(c=>c.checked).map(c=>Number(c.value));
     if(!value||!days.length){$('ruleError').textContent=!value?'TODOの内容を入力してください。':'繰り返す曜日を選んでください。';return}
-    const full=days.filter(d=>state.rules.filter(r=>r.id!==editing&&r.days.includes(d)).length>=6);
+    const rules=ruleOwner().rules;
+    const full=days.filter(d=>rules.filter(r=>r.id!==editing&&r.days.includes(d)).length>=6);
     if(full.length){$('ruleError').textContent=full.map(d=>weekNames[d]).join('・')+'曜日は6件登録済みです。曜日か登録内容を変更してください。';return}
-    const item={id:editing||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),text:value,days};
-    if(editing)state.rules[state.rules.findIndex(r=>r.id===editing)]=item;else state.rules.push(item);
-    $('ruleDialog').close();update();if(storageOK)toast('曜日ごとのTODOを保存しました');
+    const item={id:editing||('r'+newId()),text:value,days};
+    if(editing)rules[rules.findIndex(r=>r.id===editing)]=item;else rules.push(item);
+    finishRule('曜日ごとのTODOを保存しました');
   };
   $('deleteRule').onclick=()=>{
     if(editing===null)return;
-    state.rules=state.rules.filter(r=>r.id!==editing);$('ruleDialog').close();update();if(storageOK)toast('TODOを削除しました');
+    const owner=ruleOwner();owner.rules=owner.rules.filter(r=>r.id!==editing);
+    finishRule('TODOを削除しました');
   };
   function numberHabitRows(){
     const rows=Array.from($('habitInputs').children);
@@ -1384,12 +1476,13 @@ const Planner = (() => {
     // Recto pass starts with the cover; the first verso is the first weekly left page.
     const cover=state.includeCover && sides.includes('right');
     const logicalPages=count*sides.length+Number(cover);
-    const layout=fitsFourUp(state.paper)?state.printLayout:'single';
+    const layout=state.printLayout;
+    const pagePaper=layout==='single'?state.paper:{...state.paper,...Planner.a4Quarter};
     const stock=layout==='single'?state.paper:Planner.a4;
     let pages=logicalPages;
     if(layout==='simplex4')pages=Math.ceil(logicalPages/4);
     if(layout==='duplex4')pages=Math.ceil((count+1)/4)*sides.length;
-    return {first,last,count,sides,cover,logicalPages,layout,stock,pages};
+    return {first,last,count,sides,cover,logicalPages,layout,stock,pagePaper,pages};
   }
   function printPlan(){
     return outputPlan(rangeMode()?$('printFrom').value:state.date,rangeMode()?$('printUntil').value:state.date,getSides());
@@ -1399,11 +1492,10 @@ const Planner = (() => {
     $('printRange').hidden=!range;
     for(const el of [$('printFrom'),$('printUntil')]){el.required=range;el.disabled=!range}
     $('printUntil').setCustomValidity(range && $('printFrom').value>$('printUntil').value?'終了日を開始日以降にしてください。':'');
-    const fits=fitsFourUp(state.paper);
-    const layout=fits?state.printLayout:'single';
+    const layout=state.printLayout;
     $('printLayout').value=layout;
-    for(const option of $('printLayout').options)option.disabled=option.value!=='single' && !fits;
-    $('layoutHint').hidden=fits;
+    $('cutLineRow').hidden=layout==='single';
+    $('cutLines').checked=state.cutLines;
     $('includeCover').checked=state.includeCover;
     const simplex=layout==='simplex4',duplex=layout==='duplex4';
     document.querySelector('label[for="includeCover"]').textContent=simplex?'先頭に表紙を付ける':'最初の左ページの裏に表紙を付ける';
@@ -1414,20 +1506,20 @@ const Planner = (() => {
     $('layoutPreview').hidden=!plan || layout==='single';
     showLayoutSample(plan);
     $('coverPreview').hidden=!plan?.cover;
-    $('coverSample').replaceChildren(...(plan?.cover?[coverSheet(state,plan.first,plan.last)]:[]));
+    $('coverSample').replaceChildren(...(plan?.cover?[coverSheet({...state,paper:plan.pagePaper},plan.first,plan.last)]:[]));
     const display=d=>serial(d).replaceAll('-','/')+'('+weekNames[d.getDay()]+')';
     if(plan){
       const total=plan.count+'週間・'+plan.logicalPages+'ページ'+(plan.cover?'（表紙を含む）':'');
-      const size=layout==='single'?paperLabel():'A4 '+(duplex && side==='both'?plan.pages/2+'枚・両面':plan.pages+'枚')+' ／ 仕上がり '+paperLabel();
+      const size=layout==='single'?paperLabel():'A4 '+(duplex && side==='both'?plan.pages/2+'枚・両面':plan.pages+'枚')+' ／ 1面 '+plan.pagePaper.w+' × '+plan.pagePaper.h+' mm';
       $('printSummary').textContent=display(plan.first)+' 〜 '+display(plan.last)+'\n'+total+' ／ '+size+(state.dates?'':' ／ 日付なし');
     }else $('printSummary').textContent='開始日と終了日を順に指定してください。';
     let note;
     if(duplex){
       note=side==='both'?'長辺とじで両面印刷します。':'同じ期間の表面と裏面を、同じ用紙の表裏に長辺とじの向きで印刷します。';
-      note+=' 破線で切り分け、各用紙の表を上にして左上、右上、左下、右下の順に重ねてください。';
+      note+=' 縦横の中央で切り分け、各用紙の表を上にして左上、右上、左下、右下の順に重ねてください。';
       if(!state.includeCover)note+=' 最初の左ページの表側は空白です。';
     }else if(simplex){
-      note='片面印刷します。各用紙の左上、右上、左下、右下の順にページを並べています。破線で切り分けてください。';
+      note='片面印刷します。各用紙の左上、右上、左下、右下の順にページを並べています。縦横の中央で切り分けてください。';
     }else if(side==='both'){
       note=plan?.cover?'表紙、最初の週の左ページ、右ページの順です。穴を左にした表紙から、縦・長辺とじで両面印刷してください。':'各週の左、右の順に出力します。穴の向きに合わせて左右別々に印刷できます。';
     }else if(side==='left'){
@@ -1454,6 +1546,7 @@ const Planner = (() => {
   }
   $('layoutPreview').ontoggle=()=>showLayoutSample(printPlan());
   $('printLayout').onchange=e=>{state.printLayout=e.target.value;persist();buildPrint();printDescription()};
+  $('cutLines').onchange=e=>{state.cutLines=e.target.checked;persist();buildPrint();printDescription()};
   $('side').onchange=printDescription;
   $('includeCover').onchange=e=>{state.includeCover=e.target.checked;persist();buildPrint();printDescription()};
   $('printForm').querySelectorAll('[name=printMode]').forEach(el=>el.onchange=printDescription);
