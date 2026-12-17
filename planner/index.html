@@ -29,6 +29,11 @@
 .trackerColorRow .resetColors{margin:0 0 0 auto}
 .fontSample{display:block;width:100%;height:38px;margin-top:7px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
 
+.savedTodos{margin:-4px 0 12px;border-bottom:1px solid var(--line)}
+.savedTodos summary{padding:5px 0 9px;font-size:.9rem;font-weight:600;color:var(--green);cursor:pointer}
+.savedTodos summary:focus-visible{outline:3px solid #548979;outline-offset:2px}
+.savedTodos[open] #ruleList{padding-top:4px}
+
 </style><style id="pageStyle"></style>
 </head>
 <body>
@@ -51,7 +56,9 @@
 </div></fieldset><button type="button" class="resetColors" id="resetDateColors">標準の配色に戻す</button>
 </details></section>
 <section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="repeat"></i></span><h2>曜日ごとのTODO</h2></div>
-<div id="ruleList"></div><button class="addBtn" id="addRule"><i data-icon="plus"></i>TODOを追加</button>
+<p class="emptyNote" id="ruleEmpty">毎週くり返す予定を、指定した曜日の欄に印刷できます。</p>
+<details class="savedTodos" id="savedTodos" hidden><summary id="ruleCount">登録済みのTODO</summary><div id="ruleList"></div></details>
+<button class="addBtn" id="addRule"><i data-icon="plus"></i>TODOを追加</button>
 </section>
 <button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>Habit Tracker</strong><small>習慣の項目と右下のレイアウト</small></span><i data-icon="next"></i></button>
 </aside>
@@ -423,7 +430,11 @@ const Planner = (() => {
   function update(){persist();render()}
   function renderRules(){
     const list=$('ruleList');list.replaceChildren();
-    if(!state.rules.length){const p=document.createElement('p');p.className='emptyNote';p.textContent='毎週くり返す予定を、指定した曜日の欄に印刷できます。';list.append(p);return}
+    const count=state.rules.length;
+    $('ruleEmpty').hidden=count>0;
+    $('savedTodos').hidden=count===0;
+    $('ruleCount').textContent='登録済みのTODO（'+count+'件）';
+    if(!count){$('savedTodos').open=false;return}
     state.rules.forEach(r=>{
       const row=document.createElement('div'),box=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),edit=document.createElement('button');
       row.className='ruleItem';b.textContent=r.text;
