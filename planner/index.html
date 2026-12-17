@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="無地のルーズリーフに、曜日ごとのTODOと習慣チェックを印刷できる週間プランナー。日曜・月曜始まりと日付印刷に対応。"><meta name="theme-color" content="#254f42"><title>MIERU プランナー｜週間ルーズリーフプランナー</title>
+<style>
+:root{color-scheme:light;--ink:#203b33;--muted:#62736b;--green:#295b4a;--dark:#204937;--line:#dbe1da;--sage:#e6eee5;--body:#f8f8f4;--paper:#fffef9;--shadow:0 2px 7px #243a2410;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,"Noto Sans CJK JP",sans-serif;color:var(--ink);background:var(--body);font-size:16px}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #548979;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}button{transition:background .16s,box-shadow .16s}button:active:not(:disabled){filter:brightness(.96)}button svg,.symbol svg,span>svg,h2>svg{width:1.15rem;height:1.15rem;flex:none}.top{background:#fffefa;border-bottom:1px solid #dce1d7}.bar,.shell{max-width:1440px;margin:auto;padding-inline:clamp(18px,4.2vw,72px)}.bar{min-height:72px;display:flex;align-items:center;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:1.28rem;letter-spacing:.1em;color:#234d3e}.bookmark{position:relative;display:inline-flex;flex-direction:column;gap:4px;justify-content:center;width:31px;height:36px;border-radius:4px 6px 6px 4px;background:#42644c;border:1px solid #314e3a;box-shadow:inset 4px 0 #69806a,inset 6px 0 #aab79c}.bookmark:after{position:absolute;content:"";right:5px;bottom:-3px;width:5px;height:8px;background:#d3a664;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}.bookmark i{height:1px;width:12px;margin-left:11px;background:#e1ddbd}.bookmark i:last-child{width:8px}.tagline{font-size:.85rem;color:var(--muted);padding-left:18px;border-left:1px solid var(--line);letter-spacing:.04em}.topActions{margin-left:auto;display:flex;align-items:center;gap:24px}.saved,.previewFoot>span,.printTop,.primary,.secondary,.paperBtn,.addBtn,.mobileTabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.saved{font-size:.82rem;color:#5b7064}.saved svg{width:17px;height:17px}.primary,.secondary,.paperBtn,.addBtn{border-radius:8px;padding:10px 17px;font-weight:650;min-height:42px}.primary{background:var(--green);color:white}.primary:hover{background:var(--dark)}.printTop{padding-inline:20px}.secondary,.paperBtn{background:#fffefa;border:1px solid #d3dbd1}.secondary:hover,.paperBtn:hover,.iconButton:hover,.weekNav button:hover{background:#eef3ec}.shell{padding-bottom:40px}.heading{padding:30px 0 23px;display:flex;align-items:center;justify-content:space-between}.heading h1{font-size:clamp(1.65rem,2.5vw,2.25rem);letter-spacing:.04em;line-height:1.35;margin:0;font-weight:720}.heading p{color:#64736a;font-size:.9rem;margin:6px 0 0;letter-spacing:.035em;font-variant-numeric:tabular-nums}.weekNav{display:flex;border:1px solid var(--line);border-radius:8px;background:#fffefa;overflow:hidden}.weekNav button{min-height:36px;min-width:40px;display:grid;place-items:center;font-size:.88rem}.weekNav button:nth-child(2){min-width:49px;border-inline:1px solid var(--line)}.workspace{display:grid;grid-template-columns:clamp(265px,23vw,318px) minmax(0,1fr);align-items:start;gap:22px}.settings{display:grid;gap:14px}.card,.previewCard{background:#fffefa;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.card{padding:19px 20px}.sectionHead,.habitBtn,.previewHead,.dialogTop,.dialogFoot,.switchRow,.ruleItem,.heading{display:flex;align-items:center}.sectionHead{gap:10px;margin:0 0 17px}.symbol{display:grid;place-items:center;width:31px;height:31px;background:#eaf0e5;color:#49694e;border-radius:8px;flex:none}.symbol svg{width:17px;height:17px}h2,.habitBtn strong{font-size:1.02rem;margin:0;line-height:1.4;font-weight:700}fieldset{padding:0;border:0;margin:16px 0 0;min-width:0}fieldset.startField{margin:0}.fieldLabel,legend,.fieldGrid label,.habitLabel{font-size:.875rem;font-weight:600}legend{padding:0;margin:0 0 8px}.fieldLabel,.habitLabel{display:block;margin:15px 0 7px}.segments{display:grid;grid-template-columns:1fr 1fr;background:#f0f2ec;border:1px solid #e0e4db;padding:3px;border-radius:8px}.segments label,.dayChecks label{position:relative;cursor:pointer}.segments input,.dayChecks input{position:absolute;width:1px;height:1px;opacity:0}.segments span{border-radius:5px;display:block;text-align:center;font-size:.86rem;font-weight:600;line-height:32px;color:#637267}.segments input:checked+span{background:#fffefa;box-shadow:0 1px 4px #233d2430;color:#254c3a}.segments input:focus-visible+span,.dayChecks input:focus-visible+span{outline:2px solid var(--green);outline-offset:1px}input:not([type=checkbox]):not([type=radio]),select{width:100%;min-width:0;max-width:100%;border:1px solid #cfd8cd;border-radius:7px;background-color:white;min-height:41px;padding:8px 10px;font-size:1rem}input[type=date]{font-variant-numeric:tabular-nums}input::-webkit-date-and-time-value{text-align:left}input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65}.switchRow{border-top:1px solid #e6e9e0;margin-top:17px;padding-top:14px;justify-content:space-between;gap:6px;font-size:.89rem}.switchRow label{cursor:pointer}.switchRow input{appearance:none;cursor:pointer;margin:0;width:36px;height:21px;border:1px solid #aebbae;border-radius:15px;background:#bac2b8;position:relative}.switchRow input:checked{background:var(--green);border-color:var(--green)}.switchRow input:after{content:"";position:absolute;width:15px;height:15px;background:#fff;top:2px;left:2px;border-radius:100%;transition:transform .15s}.switchRow input:checked:after{transform:translateX(15px)}.emptyNote,.note{font-size:.88rem;line-height:1.75;color:#606e65;margin:0}.emptyNote{margin:-3px 0 13px}.addBtn{width:100%;font-size:.91rem;border:1px dashed #91a792;color:#385c43;background:#f5f8f0}.addBtn:hover{background:#e9f0e4}.ruleItem{padding:8px 0;border-top:1px solid #e5e8df;justify-content:space-between;gap:5px}.ruleItem:first-child{padding-top:0;border:0}.ruleItem:last-child{margin-bottom:8px}.ruleItem b{display:block;font-size:.91rem;overflow-wrap:anywhere}.ruleItem small,.habitBtn small{display:block;color:var(--muted);font-size:.79rem;margin-top:4px}.iconButton{min-width:34px;min-height:34px;display:inline-grid;place-items:center;border-radius:5px}.habitBtn{gap:10px;text-align:left}.habitBtn>svg:last-child{margin-left:auto;width:17px}.habitBtn:hover{background:#f4f7f0}.previewCard{overflow:hidden}.previewHead{height:57px;padding:0 21px;justify-content:space-between;gap:8px}.previewHead h2{display:flex;align-items:center;gap:8px}.previewHead h2 svg{color:#5c7262}.paperBtn{font-size:.82rem;padding:5px 10px;min-height:31px}.paperBtn svg{width:15px;height:15px}.desk{border-block:1px solid #dce1d7;background-color:#e7ece2;background-image:radial-gradient(#707e622e .8px,transparent .9px);background-size:12px 12px;padding:clamp(20px,2.7vw,42px) clamp(12px,2.4vw,38px) 15px;display:grid;place-items:center}.spreadWrap{width:100%;max-width:900px}.spread,.captions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,.65vw,10px)}.sheet{min-width:0;position:relative;background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #293c2826,0 5px 9px #384a3524,0 13px 23px -10px #30432d30}.sheet>svg{position:relative;display:block;width:100%;height:auto;border-radius:inherit}.sheet.left{background:linear-gradient(90deg,#fffefa 88%,#f6f4eb)}.sheet.right{background:linear-gradient(90deg,#f5f3e9,#fffefa 12%)}.captions{font-size:.79rem;color:#586753;text-align:center;margin-top:12px}.captions b{font-weight:400;color:#879080;padding:0 3px}.previewFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 20px;color:#657367;font-size:.81rem}.previewFoot svg{width:15px;height:15px}.mobileTabs{display:none}dialog{width:min(430px,calc(100% - 26px));border:1px solid var(--line);border-radius:15px;background:#fffefa;color:var(--ink);padding:23px;box-shadow:0 16px 70px #16281c35;max-height:90dvh;overflow:auto}dialog::backdrop{background:#243b3190}.dialogTop{justify-content:space-between;gap:10px;margin-bottom:17px}.dialogTop h2{font-size:1.23rem}.dialogTop button{background:#f0f3ec}.dayChecks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.dayChecks span{display:grid;place-items:center;height:38px;border:1px solid var(--line);border-radius:6px}.dayChecks input:checked+span{background:var(--green);border-color:var(--green);color:#fff}.quick{display:flex;gap:6px;margin:8px 0 14px}.quick button{background:#edf1e8;border-radius:5px;padding:3px 10px;font-size:.85rem}.dialogFoot{justify-content:flex-end;gap:9px;margin-top:20px;flex-wrap:wrap}.dialogFoot button{font-size:.9rem}.danger{margin-right:auto;color:#a34035;text-decoration:underline}.error{color:#983f32;font-size:.86rem;margin:10px 0 0}.error:empty{display:none}.fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fieldGrid input,.habitLabel input{display:block;margin-top:5px}.fieldGrid+label{margin-top:12px}#paperForm .note:not(.firstNote),#printNote{margin-top:14px}.printSummary{background:#eff3e9;border-radius:7px;padding:10px 13px;font-size:.9rem;line-height:1.6}.habitLabel{margin-top:10px}select{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,#587564 50%),linear-gradient(135deg,#587564 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat}#printArea{display:none}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:8px;background:#244e3e;color:white;font-size:.9rem;box-shadow:var(--shadow);z-index:3}#toast:not(:empty){padding:10px 16px}
+@media(min-width:1500px){.desk{padding-block:38px 19px}}
+@media(max-width:950px) and (min-width:721px){.bar,.shell{padding-inline:22px}.workspace{grid-template-columns:235px 1fr;gap:14px}.card{padding:16px}.desk{padding:18px 10px 12px}}
+@media(max-width:720px){.bar{min-height:58px;gap:0}.brand{font-size:1.12rem;gap:9px}.bookmark{transform:scale(.86)}.tagline,.saved{display:none}.printTop{min-height:36px;padding:7px 13px;font-size:.88rem}.shell{padding-inline:14px}.heading{padding:22px 1px 15px}.heading h1{font-size:1.46rem}.heading p{font-size:.82rem}.weekNav button{min-width:31px}.weekNav button:nth-child(2){min-width:38px}.mobileTabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#e7ece3;border-radius:8px;margin:2px 0 12px}.mobileTabs button{min-height:36px;font-size:.87rem;font-weight:650;border-radius:5px}.mobileTabs button[aria-pressed=true]{background:#fffefa;box-shadow:var(--shadow)}.workspace{display:block}.settings{display:none}.shell.showSettings .settings{display:grid}.shell.showSettings .previewCard{display:none}.desk{padding:19px 8px 10px}.spread,.captions{gap:4px}.captions{font-size:.7rem}.previewHead{height:47px;padding-inline:12px}.previewHead h2{font-size:.94rem}.previewFoot{padding:8px 12px;font-size:.75rem}.card{padding:16px}.topActions{gap:0}.sheet{border-radius:4px}}
+@media print{@page{margin:0}html,body{padding:0!important;margin:0!important;background:white!important;min-width:0!important}body>*:not(#printArea),dialog,dialog::backdrop{display:none!important}#printArea{display:block!important}#printArea svg{display:block;overflow:hidden;break-inside:avoid;page-break-inside:avoid}#printArea svg+svg{break-before:page;page-break-before:always}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.sheet{cursor:zoom-in}.sheet:focus-visible{outline:3px solid #548979;outline-offset:2px}#zoomDialog{width:min(590px,calc(100% - 16px));padding:16px}#zoomSheet{background:#fffefa;border:1px solid var(--line);border-radius:6px}#zoomSheet svg{display:block;width:100%;height:auto}#zoomDialog .dialogFoot{margin-top:10px}
+
+</style><style id="pageStyle"></style>
+</head>
+<body>
+<header class="top"><div class="bar"><div class="brand"><span class="bookmark" aria-hidden="true"><i></i><i></i><i></i></span>MIERU プランナー</div><span class="tagline">ルーズリーフプランナー</span><div class="topActions"><span id="saved" class="saved"></span><button class="primary printTop" id="openPrint"><i data-icon="printer"></i>印刷する</button></div></div></header>
+<main class="shell">
+<div class="heading"><div><h1>週間プランナー</h1><p id="weekRange"></p></div><nav class="weekNav" aria-label="表示する週"><button id="prevWeek" class="iconButton" aria-label="前の週"><i data-icon="previous"></i></button><button id="thisWeek">今週</button><button id="nextWeek" class="iconButton" aria-label="次の週"><i data-icon="next"></i></button></nav></div>
+<nav class="mobileTabs" aria-label="編集画面"><button id="viewPreview" aria-pressed="true"><i data-icon="book"></i>プレビュー</button><button id="viewSettings" aria-pressed="false"><i data-icon="sliders"></i>設定・TODO</button></nav>
+<div class="workspace">
+<aside class="settings">
+<section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="calendar"></i></span><h2>週の設定</h2></div>
+<fieldset class="startField"><legend>週の始まり</legend><div class="segments"><label><input type="radio" name="start" value="0"><span>日曜始まり</span></label><label><input type="radio" name="start" value="1"><span>月曜始まり</span></label></div></fieldset>
+<label class="fieldLabel" for="date">表示する週の日付</label><input type="date" id="date" min="1900-01-01" max="2199-12-31" required>
+<div class="switchRow"><label for="dates">日付を印刷する</label><input type="checkbox" role="switch" id="dates"></div></section>
+<section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="repeat"></i></span><h2>曜日ごとのTODO</h2></div>
+<div id="ruleList"></div><button class="addBtn" id="addRule"><i data-icon="plus"></i>TODOを追加</button>
+</section>
+<button class="card habitBtn" id="openHabits"><span class="symbol"><i data-icon="grid"></i></span><span><strong>習慣チェック</strong><small>右ページのチェック項目</small></span><i data-icon="next"></i></button>
+</aside>
+<section class="previewCard" aria-label="印刷プレビュー"><div class="previewHead"><h2><i data-icon="book"></i>見開きプレビュー</h2><button class="paperBtn" id="openPaper"><i data-icon="sliders"></i><span>用紙設定</span></button></div>
+<div class="desk"><div class="spreadWrap"><div class="spread"><div class="sheet left" id="leftSheet" role="button" tabindex="0" aria-label="左ページを拡大" title="左ページを拡大"></div><div class="sheet right" id="rightSheet" role="button" tabindex="0" aria-label="右ページを拡大" title="右ページを拡大"></div></div><div class="captions"><span>左ページ <b>·</b> 穴は右</span><span>右ページ <b>·</b> 穴は左</span></div></div></div>
+<div class="previewFoot"><span><i data-icon="paper"></i><span id="stockSize"></span></span><span>ページを選ぶと拡大</span></div></section>
+</div></main>
+<dialog id="ruleDialog"><form id="ruleForm"><div class="dialogTop"><h2 id="ruleTitle">TODOを追加</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<label class="fieldLabel" for="ruleText">TODOの内容</label><input id="ruleText" type="text" required maxlength="32" placeholder="例：英単語の復習" autocomplete="off">
+<fieldset><legend>繰り返す曜日</legend><div class="dayChecks" id="dayChecks"></div><div class="quick"><button type="button" id="weekdays">平日</button><button type="button" id="alldays">毎日</button></div></fieldset>
+<p class="note">選んだ曜日の欄に毎週印刷します。1日6件まで登録できます。</p><p class="error" id="ruleError" role="alert"></p><div class="dialogFoot"><button id="deleteRule" type="button" class="danger">削除</button><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary">保存する</button></div></form></dialog>
+<dialog id="habitDialog"><form id="habitForm"><div class="dialogTop"><h2>習慣チェック</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<p class="note firstNote">毎日続けたいことを4つまで印刷できます。空欄は手書きに使えます。</p><div id="habitInputs"></div><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
+<dialog id="paperDialog"><form id="paperForm"><div class="dialogTop"><h2>用紙設定</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<p class="note firstNote">紙の端から端までの寸法を入力してください。</p>
+<div class="fieldGrid"><label>用紙の幅（mm）<input type="number" id="paperW" required min="90" max="160" step="0.5"></label><label>用紙の高さ（mm）<input type="number" id="paperH" required min="135" max="230" step="0.5"></label></div>
+<div class="fieldGrid"><label>綴じ穴側の余白（mm）<input type="number" id="gutter" required min="10" max="24" step="0.5"></label><label>外側の余白（mm）<input type="number" id="outer" required min="3" max="10" step="0.5"></label></div>
+<label class="fieldLabel" for="vertical">上下の余白（mm）</label><input type="number" id="vertical" required min="4" max="12" step="0.5">
+<div class="switchRow"><label for="timeBoxes">学習時間欄を印刷する</label><input type="checkbox" role="switch" id="timeBoxes"></div><p class="note">綴じ穴側の余白は左右のページで自動的に入れ替わります。</p><p class="error" id="paperError" role="alert"></p><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">適用する</button></div></form></dialog>
+<dialog id="printDialog"><form id="printForm"><div class="dialogTop"><h2>プランナーを印刷</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<p class="printSummary" id="printSummary"></p><label class="fieldLabel" for="side">印刷するページ</label><select id="side"><option value="both">見開き両方（2枚）</option><option value="left">左ページのみ（穴は右）</option><option value="right">右ページのみ（穴は左）</option></select>
+<p class="note" id="printNote"></p><p class="error" id="printError" role="status"></p><div class="dialogFoot"><button type="button" id="getPDF" class="secondary"><i data-icon="download"></i>PDFを保存</button><button class="primary" id="doPrint"><i data-icon="printer"></i>印刷する</button></div></form></dialog>
+<dialog id="zoomDialog"><div class="dialogTop"><h2 id="zoomTitle"></h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div><div id="zoomSheet"></div><div class="dialogFoot"><button type="button" class="secondary" id="zoomOther"></button></div></dialog>
+<div id="printArea" aria-hidden="true"></div><div role="status" id="toast"></div>
+<script>
+'use strict';
+const Planner = (() => {
+  const weekNames = [...'日月火水木金土'];
+  const english = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const ns = 'http://www.w3.org/2000/svg';
+  const ink='#34473d', pale='#b0baae', rule='#c1c7bd', muted='#687667', green='#45634e';
+  const family='Arial, "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif';
+  const serial = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  const readDate = value => {const [y,m,d]=value.split('-').map(Number); return new Date(y,m-1,d,12)};
+  const add = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+  const daysOf = (date,start) => {
+    const d=readDate(date), sundayOffset=(d.getDay()-start+7)%7;
+    return Array.from({length:7},(_,i)=>add(d,i-sundayOffset));
+  };
+  function node(name,attrs={},content) {
+    const el=document.createElementNS(ns,name);
+    Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+    if(content!==undefined) el.textContent=content;
+    return el;
+  }
+  let measuring;
+  function measure(text,size,weight=400) {
+    measuring ||= document.createElement('canvas').getContext('2d');
+    measuring.font=weight+' '+(size*10)+'px '+family;
+    return measuring.measureText(text).width/10;
+  }
+  // Fit the full entry to the two ruled lines, including long unbroken words.
+  function wrapEntry(value,width,size) {
+    const chars=Array.from(value);
+    const widthOf=txt=>measure(txt,size);
+    if(widthOf(value)<=width) return [value];
+    let i=1;
+    while(i<chars.length && widthOf(chars.slice(0,i+1).join(''))<=width) i++;
+    return [chars.slice(0,i).join(''),chars.slice(i).join('')];
+  }
+  function sheet(state,side,preview=false) {
+    const {w,h,inner,outer,vertical}=state.paper;
+    const days=daysOf(state.date,state.start);
+    const svg=node('svg',{xmlns:ns,viewBox:'0 0 '+w+' '+h,width:w+'mm',height:h+'mm',role:'img','aria-label':side==='left'?'週間プランナー 左ページ':'週間プランナー 右ページ','font-family':family});
+    const push=(name,attrs,content)=>svg.append(node(name,attrs,content));
+    const line=(x1,y1,x2,y2,color=rule,sw=.16)=>push('line',{x1,y1,x2,y2,stroke:color,'stroke-width':sw});
+    const rect=(x,y,width,height,fill='none',stroke='none',sw=.18,rx=0)=>push('rect',{x,y,width,height,fill,stroke,'stroke-width':sw,rx});
+    const text=(x,y,str,size=2.4,fill=ink,weight=400,extra={})=>push('text',{x,y,'font-size':size,fill,'font-weight':weight,...extra},str);
+    function entry(x,mid,value,maxWidth,size=2.55) {
+      if(!value)return;
+      let lines=wrapEntry(value,maxWidth,size);
+      while(lines.length===2 && measure(lines[1],size)>maxWidth && size>1.5){
+        size-=.1;lines=wrapEntry(value,maxWidth,size);
+      }
+      lines.forEach((t,i)=>{
+        const compression=measure(t,size)>maxWidth?{textLength:maxWidth,lengthAdjust:'spacingAndGlyphs'}:{};
+        text(x,mid+size*.35+(i-(lines.length-1)/2)*size*1.16,t,size,ink,400,compression);
+      });
+    }
+    const left=side==='left'?outer:inner;
+    const right=w-(side==='left'?inner:outer);
+    if(preview) {
+      const hx=side==='left'?w-5.55:5.55;
+      const spacing=9.5;
+      for(let i=0;i<14;i++) push('circle',{cx:hx,cy:h/2+(i-6.5)*spacing,r:[2,11].includes(i)?3.45:2.38,fill:'#e5eade',stroke:'#c6cec0','stroke-width':.26});
+    }
+    const mm=d=>d.getMonth()+1;
+    const stamp=state.dates?days[0].getFullYear()+' / '+String(mm(days[0])).padStart(2,'0'):'UNDATED';
+    const weekMark=state.dates?mm(days[0])+'.'+days[0].getDate()+' — '+mm(days[6])+'.'+days[6].getDate():'WEEK OF';
+    text(left,vertical+3.4,'WEEKLY PLANNER',3.05,green,700,{'letter-spacing':.33,'font-family':'Georgia, serif'});
+    text(right,vertical+3.3,side==='left'?stamp:weekMark,2.08,muted,600,{'text-anchor':'end','letter-spacing':.15});
+    line(left,vertical+5.4,right,vertical+5.4,green,.26);
+    const top=vertical+8.3, gapX=2.6, gapY=3.2, bottom=h-vertical;
+    const bw=(right-left-gapX)/2, bh=(bottom-top-gapY)/2;
+    function boxHeader(x,y,bw,fill) {rect(x+.14,y+.14,bw-.28,8.85,fill);line(x,y+9,x+bw,y+9,pale)}
+    function daily(x,y,d){
+      const dow=d.getDay(), tint=dow===0?'#f8eee3':dow===6?'#eaf1f2':'#eff3e9';
+      const labelColor=dow===0?'#975c46':dow===6?'#466a76':green;
+      rect(x,y,bw,bh,'none','#97a391',.24);
+      boxHeader(x,y,bw,tint);
+      if(state.dates){
+        text(x+1.8,y+6.4,mm(d)+'/'+d.getDate(),4.05,labelColor,600,{'font-family':'Georgia, "Times New Roman", serif'});
+      }else{
+        line(x+1.8,y+6.4,x+6.3,y+6.4,pale,.16);
+        text(x+7,y+6.3,'/',3.25,labelColor);
+        line(x+9,y+6.4,x+14,y+6.4,pale,.16);
+      }
+      text(x+bw-1.6,y+5.95,weekNames[dow]+' '+english[dow],2.28,labelColor,600,{'text-anchor':'end'});
+      const goalY=y+16.9;
+      text(x+1.7,y+14.05,'目標',2.18,muted,600);
+      line(x,goalY,x+bw,goalY,pale);
+      const stop=y+bh-10.1, rh=(stop-goalY)/6;
+      const tasks=state.rules.filter(r=>r.days.includes(dow));
+      const timeWidth=state.times?10.8:0;
+      if(state.times)line(x+bw-timeWidth,goalY,x+bw-timeWidth,stop,pale,.16);
+      for(let i=0;i<6;i++){
+        const yy=goalY+rh*i, mid=yy+rh/2;
+        rect(x+1.7,mid-1.08,2.16,2.16,'none','#81927e',.2,.32);
+        entry(x+5.1,mid,tasks[i]?.text,bw-6.4-timeWidth,Math.min(2.6,rh*.38));
+        if(state.times){
+          text(x+bw-6.5,yy+rh-.75,'h',1.65,muted);
+          text(x+bw-1.7,yy+rh-.75,'m',1.65,muted);
+        }
+        line(x,yy+rh,x+bw,yy+rh,i===5?pale:rule,i===5?.19:.145);
+      }
+      text(x+1.7,stop+3.55,'メモ',2.05,muted);
+      if(state.times){
+        const col=x+bw-14.5;
+        line(col,stop,col,y+bh,pale,.16);
+        text(col+1.1,stop+3.55,'合計時間',1.9,muted);
+        text(x+bw-7.5,y+bh-1.45,'h',1.75,muted);
+        text(x+bw-1.9,y+bh-1.45,'m',1.75,muted);
+      }
+      line(x+1.7,y+bh-2.35,x+bw-(state.times?16.1:1.7),y+bh-2.35,rule,.14);
+    }
+    function weekly(x,y){
+      rect(x,y,bw,bh,'none','#97a391',.24);boxHeader(x,y,bw,'#e7edde');
+      text(x+1.8,y+6.1,'習慣チェック',3.03,green,600);
+      const inside=bw-3.2, cell=Math.min(3.8,inside*.102), gx=x+bw-1.6-cell*7;
+      const headY=y+13.5, rowH=Math.min(6.5,(bh-24)/5.5);
+      days.forEach((d,i)=>text(gx+(i+.5)*cell,headY,weekNames[d.getDay()],2.06,muted,500,{'text-anchor':'middle'}));
+      for(let i=0;i<4;i++){
+        const yy=headY+1.2+i*rowH, mid=yy+rowH/2;
+        line(x+1.6,yy,x+bw-1.6,yy,rule,.15);
+        entry(x+1.6,mid,state.habits[i],gx-x-2.3,2.25);
+        for(let j=0;j<7;j++)rect(gx+(j+.5)*cell-1.04,mid-1.04,2.08,2.08,'none','#889980',.19,.25);
+      }
+      const noteY=headY+1.2+4*rowH+2.1;
+      line(x,noteY,x+bw,noteY,pale);
+      text(x+1.7,noteY+4.7,'今週のTODO',2.35,green,600);
+      const space=y+bh-noteY-5.2;
+      for(let j=0;j<3;j++){
+        const mid=noteY+5.2+space*(j+.5)/3;
+        rect(x+1.8,mid-.95,1.9,1.9,'none','#91a08a',.17,.25);
+        line(x+5.1,mid+1.05,x+bw-1.8,mid+1.05,rule,.15);
+      }
+    }
+    const order=side==='left'?[0,1,4,5]:[2,3,6,null];
+    order.forEach((d,i)=>{
+      const x=left+(i%2)*(bw+gapX), y=top+Math.floor(i/2)*(bh+gapY);
+      if(d===null)weekly(x,y);else daily(x,y,days[d]);
+    });
+    return svg;
+  }
+  async function raster(svg,w,h) {
+    const scale=14; // dots per millimetre (about 356 dpi)
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+    svg.setAttribute('width',canvas.width);svg.setAttribute('height',canvas.height);
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+    try{
+      const img=new Image();
+      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
+      const data=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PDF')),'image/jpeg',.97));
+      return {bytes:new Uint8Array(await data.arrayBuffer()),width:canvas.width,height:canvas.height};
+    }finally{URL.revokeObjectURL(url)}
+  }
+  function makePDF(images,w,h) {
+    const enc=new TextEncoder(), parts=[],offsets=[0]; let length=0;
+    const put=v=>{const chunk=typeof v==='string'?enc.encode(v):v;parts.push(chunk);length+=chunk.byteLength};
+    const object=(n,...args)=>{offsets[n]=length;put(n+' 0 obj\n');args.forEach(put);put('\nendobj\n')};
+    const W=(w*72/25.4).toFixed(4),H=(h*72/25.4).toFixed(4);
+    put('%PDF-1.4\n');
+    object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    object(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+    images.forEach((img,i)=>{
+      const id=3+i*3, op='q '+W+' 0 0 '+H+' 0 0 cm /Im Do Q\n';
+      object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+      object(id+1,'<< /Type /XObject /Subtype /Image /Width '+img.width+' /Height '+img.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.bytes.length+' >>\nstream\n',img.bytes,'\nendstream');
+      object(id+2,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
+    });
+    const xref=length;
+    put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+    offsets.slice(1).forEach(v=>put(String(v).padStart(10,'0')+' 00000 n \n'));
+    put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  return {weekNames,serial,readDate,add,daysOf,sheet,raster,makePDF};
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const {weekNames,serial,readDate,daysOf,add,sheet}=Planner;
+  const icons={
+    printer:'M6 8V3h12v5 M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v7H6z M18 11h1',
+    book:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1z M12 5v15',
+    sliders:'M3 7h3m6 0h9M3 17h9m6 0h3 M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M18 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    check:'M20 10a8.5 8.5 0 1 1-5-6.5 M8.5 10.5l3.1 3.1L21 4',
+    calendar:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14H3z M3 9h18 M7 2v4 M17 2v4 M7 13h3 M14 13h3 M7 17h3',
+    repeat:'M3 10V8a3 3 0 0 1 3-3h14 M17 2l3 3-3 3 M21 14v2a3 3 0 0 1-3 3H4 M7 16l-3 3 3 3',
+    grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    paper:'M5 2h10l4 4v16H5z M15 2v5h4 M8 11h8 M8 15h8',
+    edit:'M4 20l1-5L16 4a2 2 0 0 1 4 4L9 19z M14 6l4 4',
+    previous:'M14 5l-7 7 7 7', next:'M9 5l7 7-7 7', plus:'M12 4v16 M4 12h16',x:'M6 6l12 12 M18 6L6 18',
+    download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5'
+  };
+  function icon(name){
+    return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[name]+'"/></svg>';
+  }
+  document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+  const KEY='weeknote.planner.v1',defaultPaper={w:105,h:148,inner:14,outer:5,vertical:6};
+  const defaults=()=>({date:serial(new Date()),start:0,dates:true,times:false,paper:{...defaultPaper},rules:[],habits:['','','','']});
+  const pBounds={w:[90,160],h:[135,230],inner:[10,24],outer:[3,10],vertical:[4,12]};
+  const paperFields={w:'paperW',h:'paperH',inner:'gutter',outer:'outer',vertical:'vertical'};
+  const validDate=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>='1900-01-01' && v<='2199-12-31' && serial(readDate(v))===v;
+  const validPaper=p=>p && Object.entries(pBounds).every(([k,[min,max]])=>Number.isFinite(p[k]) && p[k]>=min && p[k]<=max) && p.w-p.inner-p.outer>=65;
+  const state=defaults();
+  let storageOK=true,timer,editing=null,printSides=['left','right'],zoom='left';
+  try{
+    const data=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(data){
+      if(validDate(data.date))state.date=data.date;
+      state.start=data.start===1?1:0;state.dates=data.dates!==false;state.times=data.times===true;
+      if(validPaper(data.paper))state.paper={...data.paper};
+      if(Array.isArray(data.habits))state.habits=Array.from({length:4},(_,i)=>typeof data.habits[i]==='string'?data.habits[i].slice(0,16):'');
+      if(Array.isArray(data.rules))state.rules=data.rules.filter(r=>r && typeof r.id==='string' && typeof r.text==='string' && Array.isArray(r.days) && r.days.some(d=>Number.isInteger(d)&&d>=0&&d<7));
+    }
+  }catch{storageOK=false}
+  function status(){
+    $('saved').innerHTML=(storageOK?icon('check'):'')+(storageOK?'この端末に自動保存':'この画面でのみ保持');
+  }
+  function persist(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}
+    catch{storageOK=false;toast('この端末では保存できません。画面を閉じる前に印刷してください。')}
+    status();
+  }
+  function toast(msg){$('toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2800)}
+  const week=()=>daysOf(state.date,state.start);
+  const orderedDays=()=>Array.from({length:7},(_,i)=>(state.start+i)%7);
+  function spanLabel(){
+    const d=week(),a=d[0],b=d[6],yr=a.getFullYear()!==b.getFullYear();
+    const md=t=>(t.getMonth()+1)+'月'+t.getDate()+'日';
+    return a.getFullYear()+'年'+md(a)+' 〜 '+(yr?b.getFullYear()+'年':'')+md(b);
+  }
+  function paperLabel(){
+    const {w,h}=state.paper;
+    return (w===105&&h===148?'A6 縦　':'')+w+' × '+h+' mm';
+  }
+  function buildPrint(){
+    $('pageStyle').textContent='@page { size: '+state.paper.w+'mm '+state.paper.h+'mm; margin: 0; }';
+    $('printArea').replaceChildren(...printSides.map(s=>sheet(state,s)));
+  }
+  function render(){
+    $('weekRange').textContent=spanLabel();
+    $('stockSize').textContent=paperLabel();
+    $('date').value=state.date;$('dates').checked=state.dates;
+    document.querySelector('input[name=start][value="'+state.start+'"]').checked=true;
+    $('leftSheet').replaceChildren(sheet(state,'left',true));$('rightSheet').replaceChildren(sheet(state,'right',true));
+    $('prevWeek').disabled=!validDate(serial(add(readDate(state.date),-7)));
+    $('nextWeek').disabled=!validDate(serial(add(readDate(state.date),7)));
+    renderRules();buildPrint();
+  }
+  function update(){persist();render()}
+  function renderRules(){
+    const list=$('ruleList');list.replaceChildren();
+    if(!state.rules.length){const p=document.createElement('p');p.className='emptyNote';p.textContent='毎週くり返す予定を、指定した曜日の欄に印刷できます。';list.append(p);return}
+    state.rules.forEach(r=>{
+      const row=document.createElement('div'),box=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),edit=document.createElement('button');
+      row.className='ruleItem';b.textContent=r.text;
+      sm.textContent=r.days.length===7?'毎日':orderedDays().filter(d=>r.days.includes(d)).map(d=>weekNames[d]).join('・');
+      edit.className='iconButton';edit.type='button';edit.innerHTML=icon('edit');edit.setAttribute('aria-label',r.text+'を編集');edit.onclick=()=>openRule(r);
+      box.append(b,sm);row.append(box,edit);list.append(row);
+    });
+  }
+  $('date').onchange=e=>{if(validDate(e.target.value)){state.date=e.target.value;update()}else{e.target.reportValidity();e.target.value=state.date}};
+  document.querySelectorAll('[name=start]').forEach(r=>r.onchange=()=>{state.start=Number(r.value);update()});
+  $('dates').onchange=e=>{state.dates=e.target.checked;update()};
+  function shift(n){const next=serial(add(readDate(state.date),n));if(validDate(next)){state.date=next;update()}}
+  $('prevWeek').onclick=()=>shift(-7);$('nextWeek').onclick=()=>shift(7);
+  $('thisWeek').onclick=()=>{state.date=serial(new Date());update()};
+  document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  function openRule(r=null){
+    editing=r?.id??null;$('ruleTitle').textContent=r?'TODOを編集':'TODOを追加';$('deleteRule').hidden=!r;
+    $('ruleText').value=r?.text??'';$('ruleError').textContent='';$('dayChecks').replaceChildren();
+    orderedDays().forEach(d=>{
+      const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+      input.type='checkbox';input.value=d;input.checked=r?.days.includes(d)??false;input.setAttribute('aria-label',weekNames[d]+'曜日');
+      span.textContent=weekNames[d];label.append(input,span);$('dayChecks').append(label);
+    });
+    $('ruleDialog').showModal();$('ruleText').focus();
+  }
+  $('addRule').onclick=()=>openRule();
+  const checks=()=>Array.from($('dayChecks').querySelectorAll('input'));
+  $('weekdays').onclick=()=>checks().forEach(c=>c.checked=Number(c.value)>=1&&Number(c.value)<=5);
+  $('alldays').onclick=()=>checks().forEach(c=>c.checked=true);
+  $('ruleForm').onsubmit=e=>{
+    e.preventDefault();
+    const value=$('ruleText').value.trim(),days=checks().filter(c=>c.checked).map(c=>Number(c.value));
+    if(!value||!days.length){$('ruleError').textContent=!value?'TODOの内容を入力してください。':'繰り返す曜日を選んでください。';return}
+    const full=days.filter(d=>state.rules.filter(r=>r.id!==editing&&r.days.includes(d)).length>=6);
+    if(full.length){$('ruleError').textContent=full.map(d=>weekNames[d]).join('・')+'曜日は6件登録済みです。曜日か登録内容を変更してください。';return}
+    const item={id:editing||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),text:value,days};
+    if(editing)state.rules[state.rules.findIndex(r=>r.id===editing)]=item;else state.rules.push(item);
+    $('ruleDialog').close();update();if(storageOK)toast('曜日ごとのTODOを保存しました');
+  };
+  $('deleteRule').onclick=()=>{
+    if(editing===null)return;
+    state.rules=state.rules.filter(r=>r.id!==editing);$('ruleDialog').close();update();if(storageOK)toast('TODOを削除しました');
+  };
+  $('openHabits').onclick=()=>{
+    $('habitInputs').replaceChildren();
+    state.habits.forEach((v,i)=>{
+      const lb=document.createElement('label'),input=document.createElement('input');
+      lb.className='habitLabel';lb.textContent='項目 '+(i+1);input.type='text';input.maxLength=16;input.value=v;input.placeholder=['例：朝の読書','例：音読','',''][i];
+      lb.append(input);$('habitInputs').append(lb);
+    });
+    $('habitDialog').showModal();
+  };
+  $('habitForm').onsubmit=e=>{e.preventDefault();state.habits=Array.from($('habitInputs').querySelectorAll('input'),i=>i.value.trim());$('habitDialog').close();update();if(storageOK)toast('習慣チェックを保存しました')};
+  $('openPaper').onclick=()=>{
+    Object.entries(paperFields).forEach(([k,id])=>$(id).value=state.paper[k]);
+    $('timeBoxes').checked=state.times;$('paperError').textContent='';$('paperDialog').showModal();
+  };
+  $('paperForm').onsubmit=e=>{
+    e.preventDefault();
+    const p=Object.fromEntries(Object.entries(paperFields).map(([k,id])=>[k,$(id).valueAsNumber]));
+    if(!validPaper(p)){$('paperError').textContent='記入欄のため、左右の余白を引いた幅を65 mm以上にしてください。';return}
+    state.paper=p;state.times=$('timeBoxes').checked;$('paperDialog').close();update();if(storageOK)toast('用紙設定を保存しました');
+  };
+  const getSides=()=>$('side').value==='both'?['left','right']:[$('side').value];
+  function printDescription(){
+    const side=$('side').value;
+    const note=side==='both'?'片面印刷で2枚に分けます。穴の向きに合わせて給紙するには、左・右ページを1枚ずつ選んで印刷してください。':side==='left'?'印刷面を正面から見て、穴が右に来る向きで給紙してください。':'印刷面を正面から見て、穴が左に来る向きで給紙してください。';
+    $('printNote').textContent=note+' 印刷設定は用紙 '+state.paper.w+' × '+state.paper.h+' mm、倍率100%（実際のサイズ）、余白なし、ヘッダー・フッターなしにします。';
+  }
+  $('side').onchange=printDescription;
+  $('openPrint').onclick=()=>{
+    $('printSummary').textContent=(state.dates?spanLabel():'日付なし・'+weekNames[state.start]+'曜始まり')+' ／ '+paperLabel();
+    $('printError').textContent='';printDescription();$('printDialog').showModal();
+  };
+  $('printForm').onsubmit=e=>{
+    e.preventDefault();printSides=getSides();buildPrint();$('printDialog').close();
+    window.print();
+  };
+  // A keyboard shortcut prints the full spread; a dialog print uses the chosen face(s).
+  window.addEventListener('afterprint',()=>{printSides=['left','right'];buildPrint()});
+  $('getPDF').onclick=async()=>{
+    const button=$('getPDF'), submit=$('doPrint');
+    button.disabled=true;submit.disabled=true;$('printError').textContent='PDFを作成中…';
+    try{
+      const sides=getSides(),{w,h}=state.paper;
+      const images=[];
+      for(const face of sides)images.push(await Planner.raster(sheet(state,face),w,h));
+      const pdf=Planner.makePDF(images,w,h),url=URL.createObjectURL(pdf),a=document.createElement('a');
+      a.href=url;a.download='MIERU プランナー_'+(state.dates?serial(week()[0]):'日付なし')+'_'+(sides.length===2?'見開き':sides[0]==='left'?'左':'右')+'.pdf';
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+      $('printError').textContent='';$('printDialog').close();toast('PDFを作成しました');
+    }catch{$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
+    finally{button.disabled=false;submit.disabled=false}
+  };
+  function selectView(settings){
+    document.querySelector('.shell').classList.toggle('showSettings',settings);
+    $('viewSettings').setAttribute('aria-pressed',String(settings));$('viewPreview').setAttribute('aria-pressed',String(!settings));
+  }
+  $('viewSettings').onclick=()=>selectView(true);$('viewPreview').onclick=()=>selectView(false);
+  function enlarge(side){
+    zoom=side;$('zoomTitle').textContent=(side==='left'?'左':'右')+'ページ';
+    $('zoomOther').textContent=(side==='left'?'右':'左')+'ページを見る';
+    $('zoomSheet').replaceChildren(sheet(state,side,true));
+    if(!$('zoomDialog').open)$('zoomDialog').showModal();
+  }
+  ['left','right'].forEach(side=>{
+    const el=$(side+'Sheet');el.onclick=()=>enlarge(side);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge(side)}};
+  });
+  $('zoomOther').onclick=()=>enlarge(zoom==='left'?'right':'left');
+  status();render();
+})();
+
+</script>
+</body></html>
