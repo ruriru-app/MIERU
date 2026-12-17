@@ -34,6 +34,15 @@
 .savedTodos summary:focus-visible{outline:3px solid #548979;outline-offset:2px}
 .savedTodos[open] #ruleList{padding-top:4px}
 
+.calendarHint{margin:8px 0 12px;font-size:.82rem}
+.breakRow{border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px}
+.breakRow legend{padding:0 4px;margin:0;font-size:.84rem}
+.breakTools{display:flex;align-items:center;gap:8px}
+.breakTools select{flex:1;min-width:0}
+.breakTools button{min-height:38px;padding:5px 12px;font-size:.85rem}
+.breakRow .fieldGrid{margin-top:8px}
+#printSummary{white-space:pre-line;font-variant-numeric:tabular-nums}
+
 </style><style id="pageStyle"></style>
 </head>
 <body>
@@ -49,12 +58,16 @@
 <div class="switchRow"><label for="dates">日付を印刷する</label><input type="checkbox" role="switch" id="dates"></div>
 <details class="dateOptions"><summary>日付欄の書式・色</summary>
 <label class="fieldLabel" for="dateFormat">日付の書式</label>
-<select id="dateFormat"><option value="japanese">12月21日（月）</option><option value="slash">12/21（月）</option><option value="english">Dec. 21st Mon.</option></select>
+<select id="dateFormat"><option value="japanese">12月21日(月)</option><option value="slash">12/21(月)</option><option value="english">Dec. 21st Mon.</option></select>
 <div class="switchRow" id="undatedWeekdayRow" hidden><label for="undatedWeekday">手書き欄に曜日を印刷</label><input type="checkbox" role="switch" id="undatedWeekday"></div>
 <fieldset><legend>日付欄の背景色</legend><div class="dateColors">
 <label>平日<input id="weekdayColor" type="color"></label><label>土曜<input id="saturdayColor" type="color"></label><label>日曜<input id="sundayColor" type="color"></label>
 </div></fieldset><button type="button" class="resetColors" id="resetDateColors">標準の配色に戻す</button>
-</details></section>
+</details>
+<details class="dateOptions"><summary>祝日・学校の長期休み</summary>
+<div class="switchRow"><label for="holidayColor">日本の祝日を日曜と同じ色にする</label><input type="checkbox" role="switch" id="holidayColor"></div>
+<p class="note calendarHint">曜日の横に祝日名を印刷します。振替休日・国民の休日も対象です。収録期間は1970〜2050年で、将来の祝日は予定です。</p>
+<button type="button" class="addBtn" id="openBreaks">春・夏・冬休みを設定</button></details></section>
 <section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="repeat"></i></span><h2>曜日ごとのTODO</h2></div>
 <p class="emptyNote" id="ruleEmpty">毎週くり返す予定を、指定した曜日の欄に印刷できます。</p>
 <details class="savedTodos" id="savedTodos" hidden><summary id="ruleCount">登録済みのTODO</summary><div id="ruleList"></div></details>
@@ -66,6 +79,14 @@
 <div class="desk"><div class="spreadWrap"><div class="spread"><div class="sheet left" id="leftSheet" role="button" tabindex="0" aria-label="左ページを拡大" title="左ページを拡大"></div><div class="sheet right" id="rightSheet" role="button" tabindex="0" aria-label="右ページを拡大" title="右ページを拡大"></div></div><div class="captions"><span>左ページ <b>·</b> 穴は右</span><span>右ページ <b>·</b> 穴は左</span></div></div></div>
 <div class="previewFoot"><span><i data-icon="paper"></i><span id="stockSize"></span></span><span>ページを選ぶと拡大</span></div></section>
 </div></main>
+<dialog id="breakDialog"><form id="breakForm"><div class="dialogTop"><h2>学校の長期休み</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
+<p class="note firstNote">休みの初日から最終日まで、各日の目標欄の右端に休みの名前を印刷します。</p>
+<div id="breakRows"></div><button type="button" id="addBreak" class="addBtn habitAdd"><i data-icon="plus"></i>期間を追加</button>
+<p id="breakError" class="error" role="alert"></p><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button type="submit" class="primary">保存する</button></div></form></dialog>
+<template id="breakTemplate"><fieldset class="breakRow"><legend></legend>
+<div class="breakTools"><select aria-label="休みの種類" name="season"><option value="spring">春休み</option><option value="summer">夏休み</option><option value="winter">冬休み</option></select><button type="button" class="removeBreak secondary">削除</button></div>
+<div class="fieldGrid"><label>開始日<input name="from" type="date" required min="1900-01-01" max="2199-12-31"></label><label>終了日<input name="until" type="date" required min="1900-01-01" max="2199-12-31"></label></div>
+</fieldset></template>
 <dialog id="ruleDialog"><form id="ruleForm"><div class="dialogTop"><h2 id="ruleTitle">TODOを追加</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
 <label class="fieldLabel" for="ruleText">TODOの内容</label><input id="ruleText" type="text" required maxlength="32" placeholder="例：英単語の復習" autocomplete="off">
 <fieldset><legend>繰り返す曜日</legend><div class="dayChecks" id="dayChecks"></div><div class="quick"><button type="button" id="weekdays">平日</button><button type="button" id="alldays">毎日</button></div></fieldset>
@@ -88,10 +109,137 @@
 <svg id="titleFontSample" class="fontSample" viewBox="0 0 43 7" role="img" aria-label="WEEKLY PLANNERの書体見本"></svg>
 <div class="switchRow"><label for="timeBoxes">学習時間欄を印刷する</label><input type="checkbox" role="switch" id="timeBoxes"></div><p class="note">綴じ穴側の余白は左右のページで自動的に入れ替わります。</p><p class="error" id="paperError" role="alert"></p><div class="dialogFoot"><button type="button" class="secondary close">キャンセル</button><button class="primary">適用する</button></div></form></dialog>
 <dialog id="printDialog"><form id="printForm"><div class="dialogTop"><h2>プランナーを印刷</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
-<p class="printSummary" id="printSummary"></p><label class="fieldLabel" for="side">印刷するページ</label><select id="side"><option value="both">見開き両方（2枚）</option><option value="left">左ページのみ（穴は右）</option><option value="right">右ページのみ（穴は左）</option></select>
+<fieldset><legend>印刷期間</legend><div class="segments"><label><input type="radio" name="printMode" value="week" checked><span>表示中の週</span></label><label><input type="radio" name="printMode" value="range"><span>期間を指定</span></label></div></fieldset>
+<div id="printRange" hidden><div class="fieldGrid"><label for="printFrom">開始日<input type="date" id="printFrom" min="1900-01-01" max="2199-12-31"></label><label for="printUntil">終了日<input type="date" id="printUntil" min="1900-01-01" max="2199-12-31"></label></div>
+<p class="note calendarHint">開始日と終了日を含む週を、週の始まりから7日ずつ出力します。</p></div>
+<p class="printSummary" id="printSummary" aria-live="polite"></p><label class="fieldLabel" for="side">印刷するページ</label><select id="side"><option value="both">見開き両方（各週2ページ）</option><option value="left">左ページのみ（穴は右）</option><option value="right">右ページのみ（穴は左）</option></select>
 <p class="note" id="printNote"></p><p class="error" id="printError" role="status"></p><div class="dialogFoot"><button type="button" id="getPDF" class="secondary"><i data-icon="download"></i>PDFを保存</button><button class="primary" id="doPrint"><i data-icon="printer"></i>印刷する</button></div></form></dialog>
 <dialog id="zoomDialog"><div class="dialogTop"><h2 id="zoomTitle"></h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div><div id="zoomSheet"></div><div class="dialogFoot"><button type="button" class="secondary" id="zoomOther"></button></div></dialog>
 <div id="printArea" aria-hidden="true"></div><div role="status" id="toast"></div>
+<script>
+'use strict';
+const SchoolCalendar = (() => {
+  // Japanese public holiday dates from https://github.com/holiday-jp/holiday_jp
+  /* MIT License
+     
+     Copyright (c) 2016 holiday-jp
+     
+     Permission is hereby granted, free of charge, to any person obtaining a copy
+     of this software and associated documentation files (the "Software"), to deal
+     in the Software without restriction, including without limitation the rights
+     to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+     copies of the Software, and to permit persons to whom the Software is
+     furnished to do so, subject to the following conditions:
+     
+     The above copyright notice and this permission notice shall be included in all
+     copies or substantial portions of the Software.
+     
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+     SOFTWARE.
+  */
+  const holidays = new Map();
+  const datesByYear = {
+    1970: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1971: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0924:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1972: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1973: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0430:振替休日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 0924:振替休日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1974: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0506:振替休日 0915:敬老の日 0916:振替休日 0923:秋分の日 1010:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    1975: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0924:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    1976: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1011:振替休日 1103:文化の日 1123:勤労感謝の日',
+    1977: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1978: '0101:元日 0102:振替休日 0115:成人の日 0116:振替休日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1979: '0101:元日 0115:成人の日 0211:建国記念の日 0212:振替休日 0321:春分の日 0429:天皇誕生日 0430:振替休日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0924:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1980: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    1981: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0504:振替休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1982: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0322:振替休日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1011:振替休日 1103:文化の日 1123:勤労感謝の日',
+    1983: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1984: '0101:元日 0102:振替休日 0115:成人の日 0116:振替休日 0211:建国記念の日 0320:春分の日 0429:天皇誕生日 0430:振替休日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 0924:振替休日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1985: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0506:振替休日 0915:敬老の日 0916:振替休日 0923:秋分の日 1010:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    1986: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    1987: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:天皇誕生日 0503:憲法記念日 0504:振替休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1988: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0321:振替休日 0429:天皇誕生日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日',
+    1989: '0101:元日 0102:振替休日 0115:成人の日 0116:振替休日 0211:建国記念の日 0224:大喪の礼 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1990: '0101:元日 0115:成人の日 0211:建国記念の日 0212:振替休日 0321:春分の日 0429:みどりの日 0430:振替休日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 0924:振替休日 1010:体育の日 1103:文化の日 1112:即位礼正殿の儀 1123:勤労感謝の日 1223:天皇誕生日 1224:振替休日',
+    1991: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0506:振替休日 0915:敬老の日 0916:振替休日 0923:秋分の日 1010:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日 1223:天皇誕生日',
+    1992: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0504:振替休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1993: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0609:結婚の儀 0915:敬老の日 0923:秋分の日 1010:体育の日 1011:振替休日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1994: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1995: '0101:元日 0102:振替休日 0115:成人の日 0116:振替休日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1996: '0101:元日 0115:成人の日 0211:建国記念の日 0212:振替休日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0506:振替休日 0720:海の日 0915:敬老の日 0916:振替休日 0923:秋分の日 1010:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日 1223:天皇誕生日',
+    1997: '0101:元日 0115:成人の日 0211:建国記念の日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0505:こどもの日 0720:海の日 0721:振替休日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日 1223:天皇誕生日',
+    1998: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:振替休日 0505:こどもの日 0720:海の日 0915:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    1999: '0101:元日 0115:成人の日 0211:建国記念の日 0321:春分の日 0322:振替休日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0720:海の日 0915:敬老の日 0923:秋分の日 1010:体育の日 1011:振替休日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2000: '0101:元日 0110:成人の日 0211:建国記念の日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0720:海の日 0915:敬老の日 0923:秋分の日 1009:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2001: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0320:春分の日 0429:みどりの日 0430:振替休日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0720:海の日 0915:敬老の日 0923:秋分の日 0924:振替休日 1008:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日 1224:振替休日',
+    2002: '0101:元日 0114:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0506:振替休日 0720:海の日 0915:敬老の日 0916:振替休日 0923:秋分の日 1014:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日 1223:天皇誕生日',
+    2003: '0101:元日 0113:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0505:こどもの日 0721:海の日 0915:敬老の日 0923:秋分の日 1013:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日 1223:天皇誕生日',
+    2004: '0101:元日 0112:成人の日 0211:建国記念の日 0320:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0719:海の日 0920:敬老の日 0923:秋分の日 1011:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2005: '0101:元日 0110:成人の日 0211:建国記念の日 0320:春分の日 0321:振替休日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0718:海の日 0919:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2006: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0321:春分の日 0429:みどりの日 0503:憲法記念日 0504:国民の休日 0505:こどもの日 0717:海の日 0918:敬老の日 0923:秋分の日 1009:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2007: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0321:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0917:敬老の日 0923:秋分の日 0924:振替休日 1008:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日 1224:振替休日',
+    2008: '0101:元日 0114:成人の日 0211:建国記念の日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0915:敬老の日 0923:秋分の日 1013:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日 1223:天皇誕生日',
+    2009: '0101:元日 0112:成人の日 0211:建国記念の日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0921:敬老の日 0922:国民の休日 0923:秋分の日 1012:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2010: '0101:元日 0111:成人の日 0211:建国記念の日 0321:春分の日 0322:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0719:海の日 0920:敬老の日 0923:秋分の日 1011:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2011: '0101:元日 0110:成人の日 0211:建国記念の日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0919:敬老の日 0923:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2012: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0320:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0917:敬老の日 0922:秋分の日 1008:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日 1224:振替休日',
+    2013: '0101:元日 0114:成人の日 0211:建国記念の日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0916:敬老の日 0923:秋分の日 1014:体育の日 1103:文化の日 1104:振替休日 1123:勤労感謝の日 1223:天皇誕生日',
+    2014: '0101:元日 0113:成人の日 0211:建国記念の日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0915:敬老の日 0923:秋分の日 1013:体育の日 1103:文化の日 1123:勤労感謝の日 1124:振替休日 1223:天皇誕生日',
+    2015: '0101:元日 0112:成人の日 0211:建国記念の日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0921:敬老の日 0922:国民の休日 0923:秋分の日 1012:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2016: '0101:元日 0111:成人の日 0211:建国記念の日 0320:春分の日 0321:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0922:秋分の日 1010:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2017: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0717:海の日 0811:山の日 0918:敬老の日 0923:秋分の日 1009:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日',
+    2018: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0321:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0811:山の日 0917:敬老の日 0923:秋分の日 0924:振替休日 1008:体育の日 1103:文化の日 1123:勤労感謝の日 1223:天皇誕生日 1224:振替休日',
+    2019: '0101:元日 0114:成人の日 0211:建国記念の日 0321:春分の日 0429:昭和の日 0430:国民の休日 0501:天皇の即位の日 0502:国民の休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0811:山の日 0812:振替休日 0916:敬老の日 0923:秋分の日 1014:体育の日 1022:即位礼正殿の儀の行われる日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    2020: '0101:元日 0113:成人の日 0211:建国記念の日 0223:天皇誕生日 0224:振替休日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0723:海の日 0724:スポーツの日 0810:山の日 0921:敬老の日 0922:秋分の日 1103:文化の日 1123:勤労感謝の日',
+    2021: '0101:元日 0111:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0722:海の日 0723:スポーツの日 0808:山の日 0809:振替休日 0920:敬老の日 0923:秋分の日 1103:文化の日 1123:勤労感謝の日',
+    2022: '0101:元日 0110:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0923:秋分の日 1010:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2023: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0717:海の日 0811:山の日 0918:敬老の日 0923:秋分の日 1009:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2024: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0811:山の日 0812:振替休日 0916:敬老の日 0922:秋分の日 0923:振替休日 1014:スポーツの日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    2025: '0101:元日 0113:成人の日 0211:建国記念の日 0223:天皇誕生日 0224:振替休日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0811:山の日 0915:敬老の日 0923:秋分の日 1013:スポーツの日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    2026: '0101:元日 0112:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0811:山の日 0921:敬老の日 0922:国民の休日 0923:秋分の日 1012:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2027: '0101:元日 0111:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0322:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0719:海の日 0811:山の日 0920:敬老の日 0923:秋分の日 1011:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2028: '0101:元日 0110:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0717:海の日 0811:山の日 0918:敬老の日 0922:秋分の日 1009:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2029: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0811:山の日 0917:敬老の日 0923:秋分の日 0924:振替休日 1008:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2030: '0101:元日 0114:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0811:山の日 0812:振替休日 0916:敬老の日 0923:秋分の日 1014:スポーツの日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    2031: '0101:元日 0113:成人の日 0211:建国記念の日 0223:天皇誕生日 0224:振替休日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0811:山の日 0915:敬老の日 0923:秋分の日 1013:スポーツの日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    2032: '0101:元日 0112:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0719:海の日 0811:山の日 0920:敬老の日 0921:国民の休日 0922:秋分の日 1011:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2033: '0101:元日 0110:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0321:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0923:秋分の日 1010:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2034: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0717:海の日 0811:山の日 0918:敬老の日 0923:秋分の日 1009:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2035: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0811:山の日 0917:敬老の日 0923:秋分の日 0924:振替休日 1008:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2036: '0101:元日 0114:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0811:山の日 0915:敬老の日 0922:秋分の日 1013:スポーツの日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    2037: '0101:元日 0112:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0811:山の日 0921:敬老の日 0922:国民の休日 0923:秋分の日 1012:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2038: '0101:元日 0111:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0719:海の日 0811:山の日 0920:敬老の日 0923:秋分の日 1011:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2039: '0101:元日 0110:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0923:秋分の日 1010:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2040: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0811:山の日 0917:敬老の日 0922:秋分の日 1008:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2041: '0101:元日 0114:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0811:山の日 0812:振替休日 0916:敬老の日 0923:秋分の日 1014:スポーツの日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    2042: '0101:元日 0113:成人の日 0211:建国記念の日 0223:天皇誕生日 0224:振替休日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0721:海の日 0811:山の日 0915:敬老の日 0923:秋分の日 1013:スポーツの日 1103:文化の日 1123:勤労感謝の日 1124:振替休日',
+    2043: '0101:元日 0112:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0811:山の日 0921:敬老の日 0922:国民の休日 0923:秋分の日 1012:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2044: '0101:元日 0111:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0321:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0922:秋分の日 1010:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2045: '0101:元日 0102:振替休日 0109:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0717:海の日 0811:山の日 0918:敬老の日 0922:秋分の日 1009:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2046: '0101:元日 0108:成人の日 0211:建国記念の日 0212:振替休日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0430:振替休日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0716:海の日 0811:山の日 0917:敬老の日 0923:秋分の日 0924:振替休日 1008:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2047: '0101:元日 0114:成人の日 0211:建国記念の日 0223:天皇誕生日 0321:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0715:海の日 0811:山の日 0812:振替休日 0916:敬老の日 0923:秋分の日 1014:スポーツの日 1103:文化の日 1104:振替休日 1123:勤労感謝の日',
+    2048: '0101:元日 0113:成人の日 0211:建国記念の日 0223:天皇誕生日 0224:振替休日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0506:振替休日 0720:海の日 0811:山の日 0921:敬老の日 0922:秋分の日 1012:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2049: '0101:元日 0111:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0719:海の日 0811:山の日 0920:敬老の日 0921:国民の休日 0922:秋分の日 1011:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+    2050: '0101:元日 0110:成人の日 0211:建国記念の日 0223:天皇誕生日 0320:春分の日 0321:振替休日 0429:昭和の日 0503:憲法記念日 0504:みどりの日 0505:こどもの日 0718:海の日 0811:山の日 0919:敬老の日 0923:秋分の日 1010:スポーツの日 1103:文化の日 1123:勤労感謝の日',
+  };
+  for (const [year, entries] of Object.entries(datesByYear)) {
+    for (const entry of entries.split(' ')) {
+      const [mmdd, name] = entry.split(':');
+      holidays.set(year + '-' + mmdd.slice(0, 2) + '-' + mmdd.slice(2), name);
+    }
+  }
+  function holidayName(iso) {
+    return holidays.get(iso) || '';
+  }
+  const seasons = {spring:'春休み', summer:'夏休み', winter:'冬休み'};
+  return {holidayName, seasons};
+})();
+
+</script>
 <script>
 'use strict';
 const Planner = (() => {
@@ -118,7 +266,7 @@ const Planner = (() => {
     }
     const m=state.dates?month+1:'　　',n=state.dates?day:'　　';
     const date=state.dateFormat==='slash'?m+'/'+n:m+'月'+n+'日';
-    return date+'（'+(showWeekday?weekNames[dow]:'　')+'）';
+    return date+'('+(showWeekday?weekNames[dow]:'　')+')';
   }
   function luminance(hex){
     const [r,g,b]=[1,3,5].map(i=>{
@@ -205,25 +353,50 @@ const Planner = (() => {
     const stamp=state.dates?days[0].getFullYear()+' / '+String(mm(days[0])).padStart(2,'0'):'UNDATED';
     const weekMark=state.dates?mm(days[0])+'.'+days[0].getDate()+' — '+mm(days[6])+'.'+days[6].getDate():'WEEK OF';
     svg.append(weeklyTitle(left,vertical+3.4,state.titleFont));
-    text(right,vertical+3.3,side==='left'?stamp:weekMark,2.08,muted,600,{'text-anchor':'end','letter-spacing':.15});
+    if(side==='right'){
+      // A 12 mm corner clears the writing area, even at the smallest paper margins.
+      push('line',{x1:w-12,y1:0,x2:w,y2:12,stroke:'#a7aaa4','stroke-width':.19,'stroke-dasharray':'1.05 .85'});
+    }
+    const stampRight=side==='right'?Math.min(right,w-12):right;
+    text(stampRight,vertical+3.3,side==='left'?stamp:weekMark,2.08,muted,600,{'text-anchor':'end','letter-spacing':.15});
     line(left,vertical+5.4,right,vertical+5.4,green,.26);
     const top=vertical+8.3, gapX=2.6, gapY=3.2, bottom=h-vertical;
     const bw=(right-left-gapX)/2, bh=(bottom-top-gapY)/2;
     const headerHeight=6, firstRowOffset=headerHeight+7.9;
     const memoHeight=10.1, rowHeight=(bh-firstRowOffset-memoHeight)/6;
-    function boxHeader(x,y,fill,title,color){
+    function boxHeader(x,y,fill,title,color,holiday=''){
       rect(x+.14,y+.14,bw-.28,headerHeight-.15,fill);
       line(x,y+headerHeight,x+bw,y+headerHeight,pale);
-      text(x+1.8,y+4.2,title,3.05,color,600);
+      if(!holiday){
+        text(x+1.8,y+4.2,title,3.05,color,600);
+        return;
+      }
+      const available=bw-3.4,gap=.9,small=1.88;
+      const natural=measure(title,3.05,600);
+      const dateWidth=Math.min(natural,available-gap-Math.min(8.5,measure(holiday,small)));
+      const fit=natural>dateWidth?{textLength:dateWidth,lengthAdjust:'spacingAndGlyphs'}:{};
+      text(x+1.8,y+4.2,title,3.05,color,600,fit);
+      const labelWidth=available-dateWidth-gap;
+      const lines=wrapEntry(holiday,labelWidth,small);
+      lines.forEach((part,i)=>{
+        const squeeze=measure(part,small)>labelWidth?{textLength:labelWidth,lengthAdjust:'spacingAndGlyphs'}:{};
+        text(x+1.8+dateWidth+gap,y+(lines.length===1?4.1:2.6+i*2.2),part,small,color,400,squeeze);
+      });
     }
     function daily(x,y,d){
-      const dow=d.getDay(),group=dow===0?'sunday':dow===6?'saturday':'weekday';
+      const dow=d.getDay(),date=serial(d);
+      const holiday=SchoolCalendar.holidayName(date);
+      const sunday=dow===0 || (state.holidayColor && Boolean(holiday));
+      const group=sunday?'sunday':dow===6?'saturday':'weekday';
       const fill=state.dateColors[group];
-      const preferred=dow===0?'#975c46':dow===6?'#466a76':green;
+      const preferred=sunday?'#975c46':dow===6?'#466a76':green;
       rect(x,y,bw,bh,'none','#97a391',.24);
-      boxHeader(x,y,fill,formatDate(d,state),dateInk(fill,preferred));
+      boxHeader(x,y,fill,formatDate(d,state),dateInk(fill,preferred),holiday);
       const goalY=y+firstRowOffset;
       text(x+1.7,y+headerHeight+5.05,'目標',2.18,muted,600);
+      const labels=new Set(state.breaks.filter(r=>r.from<=date && date<=r.until)
+        .map(r=>SchoolCalendar.seasons[r.season]));
+      if(labels.size)text(x+bw-1.5,y+headerHeight+5.05,[...labels].join('・'),2.1,green,500,{'text-anchor':'end'});
       line(x,goalY,x+bw,goalY,pale);
       const stop=y+bh-memoHeight, rh=rowHeight;
       const tasks=state.rules.filter(r=>r.days.includes(dow));
@@ -301,12 +474,12 @@ const Planner = (() => {
       const ctx=canvas.getContext('2d');
       ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
       const data=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PDF')),'image/jpeg',.97));
-      return {bytes:new Uint8Array(await data.arrayBuffer()),width:canvas.width,height:canvas.height};
-    }finally{URL.revokeObjectURL(url)}
+      return {data,width:canvas.width,height:canvas.height};
+    }finally{URL.revokeObjectURL(url);canvas.width=0;canvas.height=0}
   }
   function makePDF(images,w,h) {
     const enc=new TextEncoder(), parts=[],offsets=[0]; let length=0;
-    const put=v=>{const chunk=typeof v==='string'?enc.encode(v):v;parts.push(chunk);length+=chunk.byteLength};
+    const put=v=>{const chunk=typeof v==='string'?enc.encode(v):v;parts.push(chunk);length+=chunk instanceof Blob?chunk.size:chunk.byteLength};
     const object=(n,...args)=>{offsets[n]=length;put(n+' 0 obj\n');args.forEach(put);put('\nendobj\n')};
     const W=(w*72/25.4).toFixed(4),H=(h*72/25.4).toFixed(4);
     put('%PDF-1.4\n');
@@ -315,7 +488,7 @@ const Planner = (() => {
     images.forEach((img,i)=>{
       const id=3+i*3, op='q '+W+' 0 0 '+H+' 0 0 cm /Im Do Q\n';
       object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
-      object(id+1,'<< /Type /XObject /Subtype /Image /Width '+img.width+' /Height '+img.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.bytes.length+' >>\nstream\n',img.bytes,'\nendstream');
+      object(id+1,'<< /Type /XObject /Subtype /Image /Width '+img.width+' /Height '+img.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.data.size+' >>\nstream\n',img.data,'\nendstream');
       object(id+2,'<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
     });
     const xref=length;
@@ -356,7 +529,7 @@ const Planner = (() => {
     $('titleFont').add(new Option(font.label,key));
   }
   const defaults=()=>({
-    date:serial(new Date()),start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
+    date:serial(new Date()),holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
     dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
     trackerColor:defaultTrackerColor,titleFont:'serif',paper:{...defaultPaper},rules:[],habitRows:[]
   });
@@ -365,10 +538,15 @@ const Planner = (() => {
   const validDate=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v>='1900-01-01' && v<='2199-12-31' && serial(readDate(v))===v;
   const validPaper=p=>p && Object.entries(pBounds).every(([k,[min,max]])=>Number.isFinite(p[k]) && p[k]>=min && p[k]<=max) && p.w-p.inner-p.outer>=65;
   const state=defaults();
-  let storageOK=true,timer,editing=null,printSides=['left','right'],zoom='left';
+  let storageOK=true,timer,editing=null,zoom='left';
   try{
     const data=JSON.parse(localStorage.getItem(KEY)||'null');
     if(data){
+      state.holidayColor=data.holidayColor!==false;
+      if(Array.isArray(data.breaks)){
+        state.breaks=data.breaks.filter(r=>r && Object.hasOwn(SchoolCalendar.seasons,r.season)
+          && validDate(r.from) && validDate(r.until) && r.from<=r.until);
+      }
       if(validDate(data.date))state.date=data.date;
       state.start=data.start===1?1:0;state.dates=data.dates!==false;state.times=data.times===true;
       if(['blank','ruled','todo'].includes(data.trackerFooter))state.trackerFooter=data.trackerFooter;
@@ -409,14 +587,20 @@ const Planner = (() => {
     const {w,h}=state.paper;
     return (w===105&&h===148?'A6 縦　':'')+w+' × '+h+' mm';
   }
-  function buildPrint(){
+  function buildPrint(first=week()[0],count=1,sides=['left','right']){
     $('pageStyle').textContent='@page { size: '+state.paper.w+'mm '+state.paper.h+'mm; margin: 0; }';
-    $('printArea').replaceChildren(...printSides.map(s=>sheet(state,s)));
+    const pages=document.createDocumentFragment();
+    for(let n=0;n<count;n++){
+      const settings={...state,date:serial(add(first,n*7))};
+      for(const side of sides)pages.append(sheet(settings,side));
+    }
+    $('printArea').replaceChildren(pages);
   }
   function render(){
     $('weekRange').textContent=spanLabel();
     $('stockSize').textContent=paperLabel();
     $('date').value=state.date;$('dates').checked=state.dates;
+    $('holidayColor').checked=state.holidayColor;
     $('dateFormat').value=state.dateFormat;
     $('undatedWeekdayRow').hidden=state.dates;
     $('undatedWeekday').checked=state.undatedWeekday;
@@ -456,6 +640,41 @@ const Planner = (() => {
   $('prevWeek').onclick=()=>shift(-7);$('nextWeek').onclick=()=>shift(7);
   $('thisWeek').onclick=()=>{state.date=serial(new Date());update()};
   document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  $('holidayColor').onchange=e=>{state.holidayColor=e.target.checked;update()};
+  function appendBreak(value){
+    const row=$('breakTemplate').content.firstElementChild.cloneNode(true);
+    row.querySelector('[name=season]').value=value.season;
+    row.querySelector('[name=from]').value=value.from;
+    row.querySelector('[name=until]').value=value.until;
+    const relabel=()=>$('breakRows').querySelectorAll('legend').forEach((el,i)=>el.textContent='期間 '+(i+1));
+    row.querySelector('.removeBreak').onclick=()=>{row.remove();relabel();$('addBreak').focus()};
+    $('breakRows').append(row);relabel();
+    return row;
+  }
+  $('openBreaks').onclick=()=>{
+    $('breakRows').replaceChildren();
+    state.breaks.forEach(appendBreak);
+    $('breakError').textContent='';$('breakDialog').showModal();
+  };
+  $('addBreak').onclick=()=>{
+    const row=appendBreak({season:'spring',from:'',until:''});
+    row.querySelector('select').focus();
+  };
+  $('breakForm').onsubmit=e=>{
+    e.preventDefault();
+    const periods=[];
+    for(const row of $('breakRows').children){
+      const inputs=row.elements,from=inputs.from.value,until=inputs.until.value;
+      if(!validDate(from)||!validDate(until)||from>until){
+        $('breakError').textContent=row.querySelector('legend').textContent+'の終了日を開始日以降にしてください。';
+        inputs.until.focus();return;
+      }
+      periods.push({season:inputs.season.value,from,until});
+    }
+    state.breaks=periods.sort((a,b)=>a.from.localeCompare(b.from));
+    $('breakDialog').close();update();
+    if(storageOK)toast('長期休みを保存しました');
+  };
   function openRule(r=null){
     editing=r?.id??null;$('ruleTitle').textContent=r?'TODOを編集':'TODOを追加';$('deleteRule').hidden=!r;
     $('ruleText').value=r?.text??'';$('ruleError').textContent='';$('dayChecks').replaceChildren();
@@ -548,35 +767,83 @@ const Planner = (() => {
     state.paper=p;state.times=$('timeBoxes').checked;$('paperDialog').close();update();if(storageOK)toast('用紙設定を保存しました');
   };
   const getSides=()=>$('side').value==='both'?['left','right']:[$('side').value];
+  const rangeMode=()=>$('printForm').elements.printMode.value==='range';
+  function printPlan(){
+    const from=rangeMode()?$('printFrom').value:state.date;
+    const until=rangeMode()?$('printUntil').value:state.date;
+    if(!validDate(from)||!validDate(until)||from>until)return null;
+    const first=daysOf(from,state.start)[0],last=daysOf(until,state.start)[6];
+    // Convert calendar days to UTC only for counting; local daylight saving has no effect.
+    const utc=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+    const count=Math.round((utc(last)-utc(first))/86400000+1)/7;
+    const sides=getSides();
+    return {first,last,count,sides,pages:count*sides.length};
+  }
   function printDescription(){
+    const range=rangeMode(),plan=printPlan();
+    $('printRange').hidden=!range;
+    for(const el of [$('printFrom'),$('printUntil')]){el.required=range;el.disabled=!range}
+    $('printUntil').setCustomValidity(range && $('printFrom').value>$('printUntil').value?'終了日を開始日以降にしてください。':'');
+    const display=d=>serial(d).replaceAll('-','/')+'('+weekNames[d.getDay()]+')';
+    $('printSummary').textContent=plan?display(plan.first)+' 〜 '+display(plan.last)+'\n'+plan.count+'週間・'+plan.pages+'ページ ／ '+paperLabel()+(state.dates?'':' ／ 日付なし'):'開始日と終了日を順に指定してください。';
     const side=$('side').value;
-    const note=side==='both'?'片面印刷で2枚に分けます。穴の向きに合わせて給紙するには、左・右ページを1枚ずつ選んで印刷してください。':side==='left'?'印刷面を正面から見て、穴が右に来る向きで給紙してください。':'印刷面を正面から見て、穴が左に来る向きで給紙してください。';
-    $('printNote').textContent=note+' 印刷設定は用紙 '+state.paper.w+' × '+state.paper.h+' mm、倍率100%（実際のサイズ）、余白なし、ヘッダー・フッターなしにします。';
+    const note=side==='both'?'各週の左、右の順に出力します。穴の向きに合わせて給紙するときは、左右別々にまとめて印刷できます。':side==='left'?'印刷面を正面から見て、穴が右に来る向きで給紙してください。':'印刷面を正面から見て、穴が左に来る向きで給紙してください。';
+    $('printNote').textContent=note+' 用紙 '+state.paper.w+' × '+state.paper.h+' mm、倍率100%（実際のサイズ）、余白なし、ヘッダー・フッターなしで印刷してください。';
+    $('printError').textContent='';
   }
   $('side').onchange=printDescription;
+  $('printForm').querySelectorAll('[name=printMode]').forEach(el=>el.onchange=printDescription);
+  $('printFrom').oninput=printDescription;$('printUntil').oninput=printDescription;
+  let lastDefaultWeek='',pdfJob=null;
   $('openPrint').onclick=()=>{
-    $('printSummary').textContent=(state.dates?spanLabel():'日付なし・'+weekNames[state.start]+'曜始まり')+' ／ '+paperLabel();
-    $('printError').textContent='';printDescription();$('printDialog').showModal();
+    const days=week(),start=serial(days[0]);
+    if(start!==lastDefaultWeek){
+      $('printForm').elements.printMode.value='week';
+      $('printFrom').value=start<'1900-01-01'?'1900-01-01':start;
+      const end=serial(days[6]);
+      $('printUntil').value=end>'2199-12-31'?'2199-12-31':end;
+      lastDefaultWeek=start;
+    }
+    printDescription();$('printDialog').showModal();
   };
   $('printForm').onsubmit=e=>{
-    e.preventDefault();printSides=getSides();buildPrint();$('printDialog').close();
-    window.print();
+    e.preventDefault();
+    const plan=printPlan();
+    if(!plan || pdfJob)return;
+    buildPrint(plan.first,plan.count,plan.sides);
+    $('printDialog').close();window.print();
   };
-  // A keyboard shortcut prints the full spread; a dialog print uses the chosen face(s).
-  window.addEventListener('afterprint',()=>{printSides=['left','right'];buildPrint()});
+  window.addEventListener('afterprint',()=>buildPrint());
+  function setPDFBusy(busy){
+    for(const el of $('printForm').querySelectorAll('select,input,#getPDF,#doPrint'))el.disabled=busy;
+    if(!busy && !rangeMode()){$('printFrom').disabled=true;$('printUntil').disabled=true}
+  }
+  $('printDialog').addEventListener('close',()=>{pdfJob=null;setPDFBusy(false)});
   $('getPDF').onclick=async()=>{
-    const button=$('getPDF'), submit=$('doPrint');
-    button.disabled=true;submit.disabled=true;$('printError').textContent='PDFを作成中…';
+    if(!$('printForm').reportValidity() || pdfJob)return;
+    const plan=printPlan();
+    if(!plan)return;
+    const job=Symbol();
+    pdfJob=job;setPDFBusy(true);
+    const settings={...state}, {w,h}=settings.paper;
     try{
-      const sides=getSides(),{w,h}=state.paper;
       const images=[];
-      for(const face of sides)images.push(await Planner.raster(sheet(state,face),w,h));
+      for(let n=0;n<plan.count;n++){
+        settings.date=serial(add(plan.first,n*7));
+        for(const face of plan.sides){
+          if(pdfJob!==job)return;
+          $('printError').textContent='PDFを作成中… '+(images.length+1)+' / '+plan.pages+' ページ';
+          images.push(await Planner.raster(sheet(settings,face),w,h));
+        }
+      }
+      if(pdfJob!==job)return;
       const pdf=Planner.makePDF(images,w,h),url=URL.createObjectURL(pdf),a=document.createElement('a');
-      a.href=url;a.download='MIERU planner_'+(state.dates?serial(week()[0]):'日付なし')+'_'+(sides.length===2?'見開き':sides[0]==='left'?'左':'右')+'.pdf';
+      const span=plan.count>1?serial(plan.first)+'_'+serial(plan.last):(state.dates?serial(plan.first):'日付なし');
+      a.href=url;a.download='MIERU planner_'+span+'_'+(plan.sides.length===2?'見開き':plan.sides[0]==='left'?'左':'右')+'.pdf';
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
-      $('printError').textContent='';$('printDialog').close();toast('PDFを作成しました');
-    }catch{$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
-    finally{button.disabled=false;submit.disabled=false}
+      $('printDialog').close();toast(plan.pages+'ページのPDFを作成しました');
+    }catch{if(pdfJob===job)$('printError').textContent='PDFを作成できませんでした。「印刷する」からPDFに保存できます。'}
+    finally{if(pdfJob===job){pdfJob=null;setPDFBusy(false)}}
   };
   function selectView(settings){
     document.querySelector('.shell').classList.toggle('showSettings',settings);
