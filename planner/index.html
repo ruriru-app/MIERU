@@ -63,6 +63,12 @@
 .savedTodos summary{padding:5px 0 9px;font-size:.9rem;font-weight:600;color:var(--accent-ink);cursor:pointer}
 .savedTodos summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .savedTodos[open] #ruleList{padding-top:4px}
+.todoRule>div:first-child{flex:1;min-width:0}
+.todoOrder{display:flex;flex:none;border:1px solid var(--line);border-radius:6px}
+.todoOrder button{min-width:32px;min-height:34px;padding:3px 5px;white-space:nowrap;font-size:.81rem;color:var(--accent-ink)}
+.todoOrder button+button{border-left:1px solid var(--line)}
+.todoOrder button:hover:enabled{background:var(--tint)}
+.todoOrder button:disabled{opacity:.35;cursor:default}
 
 .calendarHint{margin:8px 0 12px;font-size:.82rem}
 .breakRow{border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px}
@@ -1121,7 +1127,7 @@ const Planner = (() => {
     $('savedTodos').hidden=count===0;
     $('ruleCount').textContent='登録済みのTODO（'+count+'件）';
     if(!count)$('savedTodos').open=false;
-    addRuleRows(list,state.rules);
+    addRuleRows(list,state.rules,update);
   }
   function editRow(title,detail,onEdit){
     const row=document.createElement('div'),box=document.createElement('div'),name=document.createElement('b'),info=document.createElement('small'),edit=document.createElement('button');
@@ -1131,11 +1137,32 @@ const Planner = (() => {
     box.append(name,info);row.append(box,edit);
     return row;
   }
-  function addRuleRows(list,rules){
-    for(const rule of rules){
+  function addRuleRows(list,rules,onReorder){
+    rules.forEach((rule,index)=>{
       const days=rule.days.length===7?'毎日':orderedDays().filter(d=>rule.days.includes(d)).map(d=>weekNames[d]).join('・');
-      list.append(editRow(rule.text,days,()=>openRule(rule)));
-    }
+      const row=editRow(rule.text,days,()=>openRule(rule));
+      row.classList.add('todoRule');
+      if(rules.length>1){
+        const controls=document.createElement('div');
+        controls.className='todoOrder';
+        for(const [step,label] of [[-1,'上へ'],[1,'下へ']]){
+          const button=document.createElement('button'),target=index+step;
+          button.type='button';button.textContent=label;button.dataset.step=String(step);
+          button.setAttribute('aria-label','「'+rule.text+'」を'+label+'移動');
+          button.disabled=target<0 || target>=rules.length;
+          button.onclick=()=>{
+            [rules[index],rules[target]]=[rules[target],rules[index]];
+            onReorder();
+            const moved=list.children[target];
+            const next=moved.querySelector('[data-step="'+step+'"]:enabled') || moved.querySelector('[data-step]:enabled');
+            next.focus();
+          };
+          controls.append(button);
+        }
+        row.insertBefore(controls,row.lastElementChild);
+      }
+      list.append(row);
+    });
   }
   function renderPeriods(){
     const list=$('periodList');list.replaceChildren();
@@ -1207,7 +1234,7 @@ const Planner = (() => {
     $('draftTodos').hidden=!rules.length;
     $('draftCount').textContent='登録済みのTODO（'+rules.length+'件）';
     $('copyUsualRules').hidden=rules.length>0 || !state.rules.length;
-    addRuleRows(list,rules);
+    addRuleRows(list,rules,showDraftRules);
   }
   function openPeriod(period=null){
     periodDraft=period?{...period,rules:copyRules(period.rules)}:{id:null,rules:[]};
