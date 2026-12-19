@@ -249,8 +249,9 @@
 <button type="button" class="resetColors" id="copyUsualHabits" hidden>普段の項目をコピー</button>
 <div id="habitLayout"><label class="fieldLabel" for="trackerWeekday">曜日の表記</label>
 <select id="trackerWeekday"><option value="kanji">漢字</option><option value="initial">英語の頭文字</option></select>
+<div class="switchRow"><label for="splitTracker">右下を上下の別枠に分ける</label><input type="checkbox" role="switch" id="splitTracker"></div>
 <label class="fieldLabel" for="trackerFooter">Habit Trackerの下の欄</label>
-<select id="trackerFooter"><option value="blank">空欄（無地）</option><option value="ruled">B罫（6 mm）</option><option value="todo">Weekly TODO</option></select></div>
+<select id="trackerFooter"><option value="blank">空欄（無地）</option><option value="memo">メモ（見出し＋無地）</option><option value="memoRuled">メモ（見出し＋B罫）</option><option value="ruled">B罫（6 mm）</option><option value="todo">Weekly TODO</option></select></div>
 <p class="error" id="habitError" role="alert"></p><div class="dialogFoot"><button type="button" id="deleteHabitPeriod" class="danger" hidden>期間を削除</button><button type="button" class="secondary close">キャンセル</button><button class="primary">保存する</button></div></form></dialog>
 <dialog id="paperDialog"><form id="paperForm"><div class="dialogTop"><h2>用紙設定</h2><button type="button" class="close iconButton" aria-label="閉じる"><i data-icon="x"></i></button></div>
 <p class="note firstNote">紙の端から端までの寸法を入力してください。</p>
@@ -666,20 +667,27 @@ const Planner = (() => {
       }
     }
     function weekly(x,y){
-      rect(x,y,bw,bh,'none','#97a391',.24);
+      const habits=weeklyHabits(state,days);
+      const footer=state.trackerFooter, memo=footer==='memo' || footer==='memoRuled';
+      const gap=state.splitTracker?gapY:0;
+      const weekdayHeight=habits.length?5.3:0;
+      const firstRowY=y+headerHeight+weekdayHeight;
+      const footerRoom={
+        blank:state.splitTracker?6.5:.5, ruled:state.splitTracker?8:6.5,
+        memo:headerHeight+8, memoRuled:headerHeight+8, todo:16
+      }[footer];
+      const habitHeight=habits.length?Math.min(rowHeight,(y+bh-firstRowY-gap-footerRoom)/habits.length):0;
+      const trackerEnd=firstRowY+habits.length*habitHeight;
+      const footerTop=trackerEnd+gap;
+      rect(x,y,bw,state.splitTracker?trackerEnd-y:bh,'none','#97a391',.24);
+      if(state.splitTracker)rect(x,footerTop,bw,y+bh-footerTop,'none','#97a391',.24);
       headerBand(x,y,state.trackerColor);
       text(x+1.8,y+4.2,'Habit Tracker',3.05,dateInk(state.trackerColor,green),600);
       const inside=bw-3.2, cell=Math.min(3.8,inside*.102), gx=x+bw-1.6-cell*7;
-      let noteY=y+headerHeight;
-      const habits=weeklyHabits(state,days);
       if(habits.length){
-        const weekdayHeight=5.3;
-        const firstRowY=y+headerHeight+weekdayHeight;
         const letters=state.trackerWeekday==='initial'?'SMTWTFS':weekNames;
         days.forEach((d,i)=>text(gx+(i+.5)*cell,y+headerHeight+weekdayHeight/2+.75,
           letters[d.getDay()],2.06,muted,500,{'text-anchor':'middle'}));
-        const footerRoom=state.trackerFooter==='todo'?16:state.trackerFooter==='ruled'?6.5:.5;
-        const habitHeight=Math.min(rowHeight,(y+bh-firstRowY-footerRoom)/habits.length);
         const box=Math.min(2.08,habitHeight*.66);
         habits.forEach(({title,columns},i)=>{
           const yy=firstRowY+i*habitHeight,mid=yy+habitHeight/2;
@@ -687,20 +695,25 @@ const Planner = (() => {
           entry(x+1.6,mid,title,gx-x-2.3,Math.min(2.25,habitHeight*.38));
           for(const j of columns)rect(gx+(j+.5)*cell-box/2,mid-box/2,box,box,'none','#889980',.19,.25);
         });
-        noteY=firstRowY+habits.length*habitHeight;
-        line(x,noteY,x+bw,noteY,pale);
+        if(!state.splitTracker)line(x,trackerEnd,x+bw,trackerEnd,pale);
       }
-      if(state.trackerFooter==='blank')return;
-      if(state.trackerFooter==='ruled'){
-        for(let yy=noteY+6;yy<=y+bh-1.5;yy+=6){
+      if(footer==='blank')return;
+      if(memo){
+        text(x+1.7,footerTop+4.2,'メモ',2.55,green,600);
+        line(x,footerTop+headerHeight,x+bw,footerTop+headerHeight,pale);
+        if(footer==='memo')return;
+      }
+      if(footer==='ruled' || footer==='memoRuled'){
+        const writingTop=footerTop+(memo?headerHeight:0);
+        for(let yy=writingTop+6;yy<=y+bh-1.5;yy+=6){
           line(x,yy,x+bw,yy,rule,.15);
         }
         return;
       }
-      text(x+1.7,noteY+4.7,'Weekly TODO',2.55,green,600);
-      const space=y+bh-noteY-5.2;
+      text(x+1.7,footerTop+4.7,'Weekly TODO',2.55,green,600);
+      const space=y+bh-footerTop-5.2;
       for(let j=0;j<3;j++){
-        const mid=noteY+5.2+space*(j+.5)/3;
+        const mid=footerTop+5.2+space*(j+.5)/3;
         rect(x+1.8,mid-.95,1.9,1.9,'none','#91a08a',.17,.25);
         line(x+5.1,mid+1.05,x+bw-1.8,mid+1.05,rule,.15);
       }
@@ -825,7 +838,7 @@ const Planner = (() => {
   }
   const defaults=()=>({
     date:serial(new Date()),printLayout:"single",printSide:"both",printMode:"range",cutLines:true,includeCover:true,holidayColor:true,breaks:[],start:0,dates:true,dateFormat:'japanese',undatedWeekday:true,
-    dateColors:{...defaultDateColors},times:false,trackerFooter:'todo',trackerWeekday:'kanji',
+    dateColors:{...defaultDateColors},times:false,splitTracker:false,trackerFooter:'todo',trackerWeekday:'kanji',
     trackerColor:defaultTrackerColor,plannerFont:'sans',heading:defaultHeading,paper:{...defaultPaper},rules:[],todoPeriods:[],habitRows:[],habitPeriods:[]
   });
   const pBounds={w:[90,160],h:[135,230],inner:[10,24],outer:[3,10],vertical:[4,12]};
@@ -862,7 +875,8 @@ const Planner = (() => {
         state.createFrom=data.createFrom;state.createUntil=data.createUntil;
       }
       state.start=data.start===1?1:0;state.dates=data.dates!==false;state.times=data.times===true;
-      if(['blank','ruled','todo'].includes(data.trackerFooter))state.trackerFooter=data.trackerFooter;
+      state.splitTracker=data.splitTracker===true;
+      if(['blank','memo','memoRuled','ruled','todo'].includes(data.trackerFooter))state.trackerFooter=data.trackerFooter;
       if(data.trackerWeekday==='initial')state.trackerWeekday='initial';
       if(typeof data.trackerColor==='string' && /^#[0-9a-f]{6}$/i.test(data.trackerColor))state.trackerColor=data.trackerColor;
       // Earlier versions stored the heading and date fonts separately.
@@ -1353,6 +1367,7 @@ const Planner = (() => {
     weekdayOptions[0].textContent='漢字（'+orderedDays().map(day=>weekNames[day]).join('')+'）';
     weekdayOptions[1].textContent='英語（'+orderedDays().map(day=>'SMTWTFS'[day]).join('')+'）';
     $('trackerWeekday').value=state.trackerWeekday;
+    $('splitTracker').checked=state.splitTracker;
     $('trackerFooter').value=state.trackerFooter;
     $('habitDialog').showModal();
   }
@@ -1382,6 +1397,7 @@ const Planner = (() => {
       else state.habitPeriods.unshift(period);
     }else{
       state.habitRows=rows;state.trackerFooter=$('trackerFooter').value;state.trackerWeekday=$('trackerWeekday').value;
+      state.splitTracker=$('splitTracker').checked;
     }
     $('habitDialog').close();
     update();
