@@ -29,6 +29,16 @@
 .dateOptions summary{font-size:.9rem;font-weight:650;color:var(--accent-ink);cursor:pointer}
 .creationDates{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
 .creationDates label{font-size:.875rem;font-weight:600}
+.settingsFold{padding-block:0}
+.settingsFold[open]{padding-bottom:16px}
+.settingsFold>summary{list-style:none;cursor:pointer;border-radius:5px;padding-block:11px}
+.settingsFold>summary::-webkit-details-marker{display:none}
+.settingsFold>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.settingsFold>summary h2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.settingsFold>summary small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem;line-height:1.4;font-weight:400}
+.settingsFold>summary h2>svg{width:15px;height:15px;color:var(--accent-ink)}
+.settingsFold[open]>summary h2>svg{transform:rotate(90deg)}
+.settingsFold[open]>summary small{display:none}
 .cellColors{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
 .cellColors label{display:grid;gap:4px;font-size:.875rem}
 .cellColors input{width:100%;height:34px;border:1px solid var(--line);border-radius:6px;padding:2px;background:white;cursor:pointer}
@@ -174,12 +184,12 @@
 <nav class="mobileTabs" aria-label="編集画面"><button id="viewPreview" aria-pressed="true"><i data-icon="book"></i>プレビュー</button><button id="viewSettings" aria-pressed="false"><i data-icon="sliders"></i>設定・TODO</button></nav>
 <div class="workspace">
 <aside class="settings">
-<section class="card" aria-labelledby="creationTitle"><div class="sectionHead"><span class="symbol"><i data-icon="calendar"></i></span><h2 id="creationTitle">作成する期間</h2></div>
+<details class="card settingsFold" id="creationPanel"><summary><h2><span class="symbol"><i data-icon="calendar"></i></span><span>作成する期間<small id="creationSummary"></small></span><i data-icon="next"></i></h2></summary>
 <div class="creationDates">
 <label for="createFrom">開始日</label><input type="date" id="createFrom" min="1900-01-01" max="2199-12-31" required aria-describedby="creationError">
 <label for="createUntil">終了日</label><input type="date" id="createUntil" min="1900-01-01" max="2199-12-31" required aria-describedby="creationError">
-</div><p class="error" id="creationError" role="status"></p></section>
-<section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="calendar"></i></span><h2>週の設定</h2></div>
+</div><p class="error" id="creationError" role="status"></p></details>
+<details class="card settingsFold" id="weekPanel"><summary><h2><span class="symbol"><i data-icon="calendar"></i></span><span>週の設定<small id="weekSummary"></small></span><i data-icon="next"></i></h2></summary>
 <fieldset class="startField"><legend>週の始まり</legend><div class="segments"><label><input type="radio" name="start" value="0"><span>日曜始まり</span></label><label><input type="radio" name="start" value="1"><span>月曜始まり</span></label></div></fieldset>
 <div class="switchRow"><label for="dates">日付を印刷する</label><input type="checkbox" role="switch" id="dates"></div>
 <details class="dateOptions"><summary>日付欄の書式</summary>
@@ -196,7 +206,7 @@
 <details class="dateOptions"><summary>祝日・学校の長期休み</summary>
 <div class="switchRow"><label for="holidayColor">日本の祝日を日曜と同じ色にする</label><input type="checkbox" role="switch" id="holidayColor"></div>
 <p class="note calendarHint">曜日の横に祝日名を印刷します。振替休日・国民の休日も対象です。収録期間は1970〜2050年で、将来の祝日は予定です。</p>
-<button type="button" class="addBtn" id="openBreaks">春・夏・冬休みを設定</button></details></section>
+<button type="button" class="addBtn" id="openBreaks">春・夏・冬休みを設定</button></details></details>
 <section class="card"><div class="sectionHead"><span class="symbol"><i data-icon="repeat"></i></span><h2>曜日ごとのTODO</h2></div>
 <p class="emptyNote" id="ruleEmpty">毎週くり返す予定を、指定した曜日の欄に印刷できます。</p>
 <details class="savedTodos" id="savedTodos" hidden><summary id="ruleCount">登録済みのTODO</summary><div id="ruleList"></div></details>
@@ -831,6 +841,13 @@ const Planner = (() => {
   document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
   const KEY='weeknote.planner.v1',defaultPaper={w:105,h:148,inner:14,outer:5,vertical:6};
   const firstPlan='first',planPrefix=KEY+'.plan.',selectionKey=KEY+'.selected';
+  for(const id of ['creationPanel','weekPanel']){
+    const panel=$(id),key=KEY+'.menu.'+id;
+    try{panel.open=localStorage.getItem(key)==='open'}catch{/* Start collapsed if storage is unavailable. */}
+    panel.addEventListener('toggle',()=>{
+      try{localStorage.setItem(key,panel.open?'open':'closed')}catch{/* Keep this session's choice. */}
+    });
+  }
   const planKey=id=>id===firstPlan?KEY:planPrefix+id;
   const maxHabits=4;
   for(const [key,font] of Object.entries(plannerFonts)){
@@ -1030,12 +1047,16 @@ const Planner = (() => {
     if(!id || !e.newValue)return;
     try{plans.set(id,JSON.parse(e.newValue));renderPlanList()}catch{/* Ignore incomplete records. */}
   });
-  function renderWeekNav(){
-    const days=week(),first=days[0],last=days[6];
+  function shortRange(first,last){
     const short=d=>(d.getMonth()+1)+'/'+d.getDate();
     const end=(last.getFullYear()===first.getFullYear()?'':last.getFullYear()+'/')+short(last);
-    $('visibleWeek').textContent=first.getFullYear()+'/'+short(first)+' 〜 '+end;
-    const enabled=validRange($('createFrom').value,$('createUntil').value);
+    return first.getFullYear()+'/'+short(first)+' 〜 '+end;
+  }
+  function renderWeekNav(){
+    const days=week(),first=days[0],last=days[6];
+    $('visibleWeek').textContent=shortRange(first,last);
+    const from=$('createFrom').value,until=$('createUntil').value,enabled=validRange(from,until);
+    $('creationSummary').textContent=enabled?shortRange(readDate(from),readDate(until)):'期間を確認してください';
     $('prevWeek').disabled=!enabled || serial(first)<=state.createFrom;
     $('nextWeek').disabled=!enabled || serial(last)>=state.createUntil;
     const picker=$('date');
@@ -1130,6 +1151,7 @@ const Planner = (() => {
     for(const group of Object.keys(defaultDateColors))$(group+'Color').value=state.dateColors[group];
     $('trackerColor').value=state.trackerColor;
     document.querySelector('input[name=start][value="'+state.start+'"]').checked=true;
+    $('weekSummary').textContent=state.start===1?'月曜始まり':'日曜始まり';
     $('leftSheet').replaceChildren(sheet(state,'left',true));$('rightSheet').replaceChildren(sheet(state,'right',true));
     renderRules();renderPeriods();buildPrint();
   }
@@ -1530,6 +1552,7 @@ const Planner = (() => {
   let pdfJob=null;
   function focusCreationRange(){
     if(matchMedia('(max-width:720px)').matches)selectView(true);
+    $('creationPanel').open=true;
     let field=$('createFrom');
     if(validDate(field.value) && !validRange(field.value,$('createUntil').value))field=$('createUntil');
     field.focus();field.scrollIntoView({block:'nearest'});
